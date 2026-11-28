@@ -1,0 +1,10 @@
+code       = "TST.gate.clock-shape@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.gate.13@1"
+red_when   = "under the drag flavor's kernel, clock_gettime64's answer is not two 64-bit numbers, seconds then nanoseconds: over two seconds of the clock a top half is not 0, the nanoseconds reach a thousand million, or they change fewer than a hundred times"
+timeout_ms = 60000
+isolates   = "PART.gate@2"
+runner     = "jig/test cmd sh tests/programs/dragcalls.sh shape"
+mutations  = 0

@@ -10,6 +10,12 @@
  *   MUNMAP  64 KiB asked for with mmap2, written, and given back with munmap,
  *           20,000 times (1.25 GiB in all, on a 64 MiB machine), as each sieve
  *           pass does; "munmap 20000 rounds", or where mmap2 failed
+ *   SHAPE   clock_gettime64's answer as Linux lays it out: two 64-bit numbers,
+ *           seconds then nanoseconds, 16 bytes.  The 16 bytes are filled with a
+ *           mark first, and read back as four 32-bit words for two seconds of
+ *           the clock: the top halves must be 0, the nanoseconds under a
+ *           thousand million and seen to change; "clock shape ok", or what was
+ *           wrong
  *   HELLO   "elf hello" and exit 0: nothing but a Linux program file started
  *           and its write and exit_group answered
  *   ORDER   64 KiB then 4 KiB taken, and given back in the order taken, as the
@@ -91,6 +97,39 @@ void _start(void)
 		}
 	}
 	say("munmap rounds", i, 1);
+#elif defined(SHAPE)
+	static unsigned int w[4];	/* seconds low, high; nanoseconds low, high */
+	unsigned int first = 0, last = 0, changes = 0, began = 0;
+	long r, n = 0;
+
+	for (;;) {
+		w[0] = w[1] = w[2] = w[3] = 0xaaaaaaaaU;
+		r = sys(NR_CLOCK_GETTIME64, CLOCK_PROCESS_CPUTIME_ID, (long)w, 0, 0, 0);
+		if (r) {
+			say("clock_gettime64", r, 1);
+			break;
+		}
+		if (w[1] != 0 || w[3] != 0 || w[2] >= 1000000000U) {
+			say("clock shape wrong: seconds' top half", (long)w[1], 1);
+			say("nanoseconds", (long)w[2], 1);
+			say("nanoseconds' top half", (long)w[3], 1);
+			break;
+		}
+		if (!n++) {
+			first = w[0];
+			began = w[2];
+		} else if (w[2] != last)
+			changes++;
+		last = w[2];
+		if (w[0] >= first + 2) {
+			if (changes < 100)
+				say("clock shape wrong: the nanoseconds changed only this many times in two seconds", (long)changes, 1);
+			else
+				say("clock shape ok", 0, 0);
+			break;
+		}
+	}
+	(void)began;
 #elif defined(HELLO)
 	say("elf hello", 0, 0);
 #elif defined(ORDER)
