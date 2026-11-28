@@ -12,9 +12,11 @@ rm -f /tmp/drag.$$
 awk '
 $2 ~ /^mckoss-c830;/ { split($2, f, ";"); if (f[2] + 0 < 1) { print "the sieve finished no passes: " $2; exit 1 } done = $1; passes = f[2]; next }
 $2 ~ /Expected .* primes/ { print "the sieve says its count is wrong: " substr($0, index($0, $2)); exit 1 }
-$2 ~ /^[0-9][0-9]:[0-9][0-9]$/ { if (!done) during++ }
+$2 ~ /^[0-9][0-9]:[0-9][0-9]$/ { if (!done) during++; next }
+NF > 1 && length(other) < 300 { other = other " | " substr($0, index($0, $2)) }
 END {
-	if (!done) { print "the sieve printed no result line"; exit 1 }
+	# a red run says what else the console showed, so a stopped program is not mistaken for a slow one (findings 0060)
+	if (!done) { print "the sieve printed no result line; " during " seconds ticked; besides the stopwatch the console showed:" (other == "" ? " nothing" : other); exit 1 }
 	if (during < 2) { print "only " during " seconds ticked while the sieve worked: they did not run at once"; exit 1 }
 	printf "the sieve, %d passes in its 5 s, beside the stopwatch, %d seconds ticked meanwhile\n", passes, during
 }' "$1"
