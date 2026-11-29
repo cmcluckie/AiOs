@@ -1,0 +1,10 @@
+code       = "TST.gate.elf-xmm-shares@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.gate.23@1"
+red_when   = "two Linux program files packed after the stopwatch and booted on the dragshare flavor's kernel for 12 seconds, each filling xmm0 to xmm7 with its own pattern, the first counting to 60 million and exiting, the second to 200 million, do not both print \"xmm kept\", or a program is stopped, or the stopwatch ticks fewer than two seconds"
+timeout_ms = 60000
+isolates   = "PART.gate@3"
+runner     = "jig/test cmd sh tests/programs/dragshare-rungs.sh xmm"
+mutations  = 0

@@ -13,9 +13,13 @@
 # Rung 3 stopped on the jig the moment BYTE's sieve exited (findings 0061): a
 # program that ends leaves the next with its memory count, and a debug line was
 # left in.  One red test for each here; car 3 itself is the run after.
-# Both passed on 2026-11-28 (findings 0062); this is rung 3 again.
-part       = "PART.gate@3: Dave Plummer's sieve, a Linux program file, beside the stopwatch on the sharing kernel (car 3, rung 3)"
-tests      = ["gate.drag-shares@1"]
+# Both passed on 2026-11-28 (findings 0062).  Dave's sieve then ran its five
+# seconds on the jig and was stopped working out the result (findings 0063): a
+# program after the first starts with the SSE exceptions unmasked, and a program
+# that ends leaves the next its SSE registers.  One red test for each here; car
+# 3 itself is the run after.
+part       = "PART.gate@3: every program starts with the SSE exceptions masked, and keeps its own SSE registers when another ends (car 3, before rung 3 again)"
+tests      = ["gate.elf-float-shares@1", "gate.elf-xmm-shares@1"]
 at         = "40ce2ee"
 budget_usd = 0
 max_tries  = 10

@@ -1,0 +1,10 @@
+code       = "TST.gate.elf-float-shares@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.gate.22@1"
+red_when   = "a Linux program file that reads MXCSR and divides 1.0 by 3.0 in SSE, packed after the stopwatch and booted on the dragshare flavor's kernel for 12 seconds, does not print \"float ok 8064\", or a program is stopped, or the stopwatch ticks fewer than two seconds"
+timeout_ms = 60000
+isolates   = "PART.gate@3"
+runner     = "jig/test cmd sh tests/programs/dragshare-rungs.sh float"
+mutations  = 0

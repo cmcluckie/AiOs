@@ -12,6 +12,13 @@
 #           the second starts taking only after the first is gone.  Each has
 #           its own room, so both must say the same number: one program
 #           ending must not leave the next with its count (findings 0061)
+#   float   a Linux program divides 1.0 by 3.0 in SSE and prints "float ok 8064":
+#           it starts with every SSE exception masked, as Linux starts one
+#           (MXCSR 0x1f80, 8064), second program or first (findings 0063)
+#   xmm     two Linux programs after the stopwatch, each with its own pattern in
+#           xmm0 to xmm7; the first counts to 60 million and exits, the second
+#           to 200 million, and both print "xmm kept": a program that ends
+#           leaves the next its own registers (findings 0063)
 #   stopped a Linux program that writes to address 4: the gate stops it alone,
 #           with one Guru Meditation line and no other line of the kernel's
 # Either way the stopwatch must tick at least two seconds, no program may be
@@ -65,8 +72,9 @@ seen() {
 red() { echo "$1"; seen; exit 1; }
 case "$mode" in
 hello) def=HELLO; want="elf hello" ;; heap) def=ORDER; want="order rounds 20000" ;;
-two) def="FILL -DLATE"; want= ;; stopped) def=TOUCH; want= ;;
-*) fail "no mode '$mode': hello, heap, two or stopped" ;;
+two) def="FILL -DLATE"; want= ;;
+float) def=FLOAT; want="float ok 8064" ;; xmm) def="XMM -DPAT=0x80 -DSPIN=200"; want="xmm kept" ;; stopped) def=TOUCH; want= ;;
+*) fail "no mode '$mode': hello, heap, two, float, xmm or stopped" ;;
 esac
 sh jig/aios build dragshare > "$t/build" 2>&1 || fail "the dragshare flavor does not build: $(tail -1 "$t/build")"
 # shellcheck disable=SC2086
@@ -74,6 +82,10 @@ gcc -m32 -march=i486 -O2 -static -nostdlib -no-pie -fno-pie -fno-stack-protector
 first=
 if [ "$mode" = two ]; then
 	gcc -m32 -march=i486 -O2 -static -nostdlib -no-pie -fno-pie -fno-stack-protector -ffreestanding -Wl,--build-id=none -DFILL -o "$t/first" tests/programs/dragcalls.c || fail "the first probe does not build"
+	first="first $t/first"
+fi
+if [ "$mode" = xmm ]; then
+	gcc -m32 -march=i486 -O2 -static -nostdlib -no-pie -fno-pie -fno-stack-protector -ffreestanding -Wl,--build-id=none -DXMM -DPAT=0x11 -DSPIN=60 -o "$t/first" tests/programs/dragcalls.c || fail "the first probe does not build"
 	first="first $t/first"
 fi
 # shellcheck disable=SC2086
@@ -99,6 +111,11 @@ if [ "$mode" = two ]; then
 	echo "filled $1 and $2, each its own"; exit 0
 fi
 grep -q "Guru Meditation" "$t/got" && red "a program was stopped: $(grep -m1 "Guru Meditation" "$t/got")"
+if [ "$mode" = xmm ]; then
+	lost=$(grep -m1 -o 'xmm lost: register [0-9]*' "$t/got")
+	[ -z "$lost" ] || red "a program found another's numbers in its registers after one ended: $lost"
+	[ "$(grep -c 'xmm kept$' "$t/got")" -eq 2 ] || red "two programs should each print \"xmm kept\": $(grep -v '^[0-9][0-9]:[0-9][0-9]$' "$t/got" | tr '\n' ' ' | cut -c1-120)"
+fi
 # the line may follow the stopwatch's on the shared console: it redraws its own in place and never ends it
 grep -q "$want\$" "$t/got" || red "the Linux program never printed \"$want\": $(tr '\n' ' ' < "$t/got" | cut -c1-120)"
 [ "$(grep -c '^00:0[1-9]$' "$t/got")" -ge 2 ] || red "the stopwatch did not tick two seconds beside it: $(tr '\n' ' ' < "$t/got" | cut -c1-120)"

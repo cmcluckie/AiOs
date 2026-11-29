@@ -20,6 +20,13 @@
  *           and exits 0 with none given back: what it took was its own, and
  *           ends with it.  With -DLATE it first counts to 100 million, so a
  *           FILL started beside it is done and gone before it takes its first
+ *   FLOAT   divides 1.0 by 3.0 in SSE, which is inexact: Linux starts a program
+ *           with every SSE exception masked (MXCSR 0x1f80), so it is not
+ *           stopped; "float ok" and the masks it read
+ *   XMM     fills xmm0 to xmm7 with its own pattern (-DPAT, one byte), counts
+ *           (-DSPIN, millions), and looks again: "xmm kept", or "xmm lost"
+ *           and the register; the registers are the program's own, whoever
+ *           ran or ended in between
  *   TOUCH   writes to address 4, which no program may: the gate must stop it
  *   HELLO   "elf hello" and exit 0: nothing but a Linux program file started
  *           and its write and exit_group answered
@@ -150,6 +157,41 @@ void _start(void)
 		n++;
 	}
 	say("filled", n, 1);
+#elif defined(FLOAT)
+	static unsigned int one = 0x3f800000, three = 0x40400000, got;	/* 1.0 and 3.0 as the bits of a float */
+	unsigned int mx = 0;
+
+	__asm__ volatile("stmxcsr %0" : "=m"(mx));
+	__asm__ volatile("movss %1, %%xmm0; divss %2, %%xmm0; movss %%xmm0, %0"
+		: "=m"(got) : "m"(one), "m"(three) : "memory");
+	if ((mx & 0x1f80) != 0x1f80)
+		say("float masks wrong", (long)mx, 1);
+	else
+		say(got == 0x3eaaaaab ? "float ok" : "float wrong", (long)mx, 1);
+#elif defined(XMM)
+	static unsigned char in[8][16] __attribute__((aligned(16))), out[8][16] __attribute__((aligned(16)));
+	volatile long w;
+	int r, k, bad = -1;
+
+	for (r = 0; r < 8; r++)
+		for (k = 0; k < 16; k++)
+			in[r][k] = (unsigned char)(PAT + r * 16 + k);
+	__asm__ volatile("movdqa (%0), %%xmm0; movdqa 16(%0), %%xmm1; movdqa 32(%0), %%xmm2; movdqa 48(%0), %%xmm3;"
+		"movdqa 64(%0), %%xmm4; movdqa 80(%0), %%xmm5; movdqa 96(%0), %%xmm6; movdqa 112(%0), %%xmm7"
+		: : "r"(in) : "memory");
+	for (w = 0; w < SPIN * 1000000L; w++)
+		;
+	__asm__ volatile("movdqa %%xmm0, (%0); movdqa %%xmm1, 16(%0); movdqa %%xmm2, 32(%0); movdqa %%xmm3, 48(%0);"
+		"movdqa %%xmm4, 64(%0); movdqa %%xmm5, 80(%0); movdqa %%xmm6, 96(%0); movdqa %%xmm7, 112(%0)"
+		: : "r"(out) : "memory");
+	for (r = 7; r >= 0; r--)
+		for (k = 0; k < 16; k++)
+			if (out[r][k] != in[r][k])
+				bad = r;
+	if (bad < 0)
+		say("xmm kept", 0, 0);
+	else
+		say("xmm lost: register", bad, 1);
 #elif defined(TOUCH)
 	*(volatile int *)4 = 1;
 	say("touched address 4 and went on", 0, 0);
