@@ -1,0 +1,10 @@
+code       = "TST.gate.elf-stopped-shares@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.gate.21@1"
+red_when   = "a Linux program file that writes to address 4, packed after the stopwatch and booted on the dragshare flavor's kernel for 12 seconds, goes on past the write, or the console shows anything but the stopwatch and one line \"Guru Meditation #0000000E.00000004  program 2 stopped\", or the stopwatch ticks fewer than two seconds"
+timeout_ms = 60000
+isolates   = "PART.gate@3"
+runner     = "jig/test cmd sh tests/programs/dragshare-rungs.sh stopped"
+mutations  = 0

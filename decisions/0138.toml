@@ -1,0 +1,11 @@
+id      = "0138"
+date    = 2026-11-28
+kind    = "tests"
+touches = ["tests/gate.elf-two-shares@1.toml", "tests/gate.elf-stopped-shares@1.toml", "tests/programs/dragshare-rungs.sh", "tests/programs/dragcalls.c", "specs/gate.20@1.toml", "specs/gate.21@1.toml", "petitions/0016.toml", "agent/plans/dragshare.toml", "findings/0061.md"]
+asked   = "Two red tests for what stops car 3 (findings 0061): a program that ends must not leave the next with its memory count (TST.gate.elf-two-shares@1, SPEC.gate.20@1), and a stopped program shows one Guru Meditation line and no debug line (TST.gate.elf-stopped-shares@1, SPEC.gate.21@1); both asked for by petition 0016; the plan set to them."
+options = ["take them and run the 3090 on them", "run rung 3 again as it is", "Claude fixes the gate"]
+default = "take them and run the 3090 on them"
+chose   = "take them and run the 3090 on them"
+why     = "Rung 3's own test cannot say why the sieve stops; these two can, in a line each (findings 0061).  The fix is the 3090's to write."
+by      = "KEY.chris@1"
+drafted = "Claude"

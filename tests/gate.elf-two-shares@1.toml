@@ -1,0 +1,10 @@
+code       = "TST.gate.elf-two-shares@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.gate.20@1"
+red_when   = "two Linux program files packed after the stopwatch and booted on the dragshare flavor's kernel for 12 seconds, each taking 64 KiB blocks with mmap2 until it is refused and saying how many, the second starting only after the first has exited, do not both say the same number above zero, or a program is stopped"
+timeout_ms = 60000
+isolates   = "PART.gate@3"
+runner     = "jig/test cmd sh tests/programs/dragshare-rungs.sh two"
+mutations  = 0

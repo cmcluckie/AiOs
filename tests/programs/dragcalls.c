@@ -16,6 +16,11 @@
  *           the clock: the top halves must be 0, the nanoseconds under a
  *           thousand million and seen to change; "clock shape ok", or what was
  *           wrong
+ *   FILL    takes 64 KiB blocks until mmap2 refuses, says "filled" and how many,
+ *           and exits 0 with none given back: what it took was its own, and
+ *           ends with it.  With -DLATE it first counts to 100 million, so a
+ *           FILL started beside it is done and gone before it takes its first
+ *   TOUCH   writes to address 4, which no program may: the gate must stop it
  *   HELLO   "elf hello" and exit 0: nothing but a Linux program file started
  *           and its write and exit_group answered
  *   ORDER   64 KiB then 4 KiB taken, and given back in the order taken, as the
@@ -130,6 +135,24 @@ void _start(void)
 		}
 	}
 	(void)began;
+#elif defined(FILL)
+	long a, n = 0;
+#ifdef LATE
+	volatile long w;
+
+	for (w = 0; w < 100000000; w++)
+		;
+#endif
+	for (;;) {
+		a = sys(NR_MMAP2, 0, 65536, 3, 0x22, -1);
+		if (a < 0 && a > -4096)
+			break;
+		n++;
+	}
+	say("filled", n, 1);
+#elif defined(TOUCH)
+	*(volatile int *)4 = 1;
+	say("touched address 4 and went on", 0, 0);
 #elif defined(HELLO)
 	say("elf hello", 0, 0);
 #elif defined(ORDER)

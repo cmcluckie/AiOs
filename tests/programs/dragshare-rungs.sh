@@ -7,6 +7,13 @@
 #   hello   the Linux program prints "elf hello" and exits 0
 #   heap    the Linux program takes 64 KiB and 4 KiB and gives them back in that
 #           order, 20,000 times, and prints "order rounds 20000"
+#   two     two Linux programs after the stopwatch.  Each takes all the memory
+#           mmap2 will give it, says "filled" and how many blocks, and exits;
+#           the second starts taking only after the first is gone.  Each has
+#           its own room, so both must say the same number: one program
+#           ending must not leave the next with its count (findings 0061)
+#   stopped a Linux program that writes to address 4: the gate stops it alone,
+#           with one Guru Meditation line and no other line of the kernel's
 # Either way the stopwatch must tick at least two seconds, no program may be
 # stopped, and the Linux program's line must be seen.  Exit 0 green, 1 red,
 # 2 no QEMU.
@@ -58,13 +65,39 @@ seen() {
 red() { echo "$1"; seen; exit 1; }
 case "$mode" in
 hello) def=HELLO; want="elf hello" ;; heap) def=ORDER; want="order rounds 20000" ;;
-*) fail "no mode '$mode': hello or heap" ;;
+two) def="FILL -DLATE"; want= ;; stopped) def=TOUCH; want= ;;
+*) fail "no mode '$mode': hello, heap, two or stopped" ;;
 esac
 sh jig/aios build dragshare > "$t/build" 2>&1 || fail "the dragshare flavor does not build: $(tail -1 "$t/build")"
+# shellcheck disable=SC2086
 gcc -m32 -march=i486 -O2 -static -nostdlib -no-pie -fno-pie -fno-stack-protector -ffreestanding -Wl,--build-id=none -D$def -o "$t/probe" tests/programs/dragcalls.c || fail "the probe does not build"
-sh jig/aios pack "$t/arc.bin" stopwatch out/dragshare/stopwatch.bin probe "$t/probe" || fail "the archive was not made"
+first=
+if [ "$mode" = two ]; then
+	gcc -m32 -march=i486 -O2 -static -nostdlib -no-pie -fno-pie -fno-stack-protector -ffreestanding -Wl,--build-id=none -DFILL -o "$t/first" tests/programs/dragcalls.c || fail "the first probe does not build"
+	first="first $t/first"
+fi
+# shellcheck disable=SC2086
+sh jig/aios pack "$t/arc.bin" stopwatch out/dragshare/stopwatch.bin $first probe "$t/probe" || fail "the archive was not made"
 machine=$(sed -n 's/^machine *= *"MACHINE\.\(.*\)".*/\1/p' flavors/dragshare.toml)
 timeout 12 sh "pool/MACHINE.$machine/machine.sh" out/dragshare/loader.elf "$t/arc.bin" < /dev/null 2> /dev/null | tr '\r' '\n' > "$t/got"
+if [ "$mode" = stopped ]; then
+	grep -q "touched address 4" "$t/got" && red "a Linux program wrote to address 4 and was not stopped"
+	[ "$(grep -c "^Guru Meditation #0000000E\.00000004  program 2 stopped\$" "$t/got")" -eq 1 ] || red "the stopped program's Guru Meditation line is not there once, as the gate prints it: $(grep -v '^[0-9][0-9]:[0-9][0-9]$' "$t/got" | tr '\n' ' ' | cut -c1-160)"
+	other=$(grep -v -e '^[0-9][0-9]:[0-9][0-9]$' -e '^Guru Meditation ' -e '^$' "$t/got" | head -3 | tr '\n' ' ')
+	[ -z "$other" ] || red "the kernel printed more than the Guru Meditation line: $(echo "$other" | cut -c1-160)"
+	[ "$(grep -c '^00:0[1-9]$' "$t/got")" -ge 2 ] || red "the stopwatch did not go on after the program beside it was stopped"
+	echo "stopped alone, one line, the stopwatch went on"; exit 0
+fi
+if [ "$mode" = two ]; then
+	grep -q "Guru Meditation" "$t/got" && red "a program was stopped: $(grep -m1 'Guru Meditation' "$t/got")"
+	said=$(sed -n 's/.*filled \([0-9][0-9]*\)$/\1/p' "$t/got" | tr '\n' ' ')
+	# shellcheck disable=SC2086
+	set -- $said
+	[ $# -eq 2 ] || red "two programs should each say \"filled\" and a number; got: ${said:-nothing}"
+	[ "$1" -gt 0 ] || red "the first program took nothing"
+	[ "$1" = "$2" ] || red "the first program took $1 blocks and ended; the second, alone by then, got $2: it was left with the first one's count"
+	echo "filled $1 and $2, each its own"; exit 0
+fi
 grep -q "Guru Meditation" "$t/got" && red "a program was stopped: $(grep -m1 "Guru Meditation" "$t/got")"
 # the line may follow the stopwatch's on the shared console: it redraws its own in place and never ends it
 grep -q "$want\$" "$t/got" || red "the Linux program never printed \"$want\": $(tr '\n' ' ' < "$t/got" | cut -c1-120)"
