@@ -610,16 +610,6 @@ unsigned long *gate_trap(unsigned long *frame)
 		else
 			addr = frame[12];
 		if (sched && (frame[13] & 3) == 3) {
-			/* DBG (temporary): where the stopped program was, and what it touched */
-			{
-				static char dbg[] = "\nDBG v=XXXXXXXX eip=XXXXXXXX cr2=XXXXXXXX nr=XXXXXXXX esp=XXXXXXXX\n";
-				hex8(dbg + 6, vec);
-				hex8(dbg + 17, frame[12]);
-				hex8(dbg + 29, addr);
-				hex8(dbg + 40, frame[7]);
-				hex8(dbg + 51, frame[15]);
-				kernel_say(dbg, sizeof dbg - 1);
-			}
 			if (sse_on)
 				__asm__ volatile("fxsave %0" : "=m"(cur->fxsave));
 			next = sched->fault(vec, addr, cur);
@@ -1136,15 +1126,19 @@ struct gate_space *gate_space_new(unsigned long phys, unsigned long virt, unsign
 	return s;
 }
 
+void __attribute__((noreturn)) gate_switch_next(struct gate_space *s);
+
+/* Run that space now, from its saved registers.  The space that was running is
+ * saved first, so the one resumed has its own Linux memory (brk, mmap2, holes):
+ * a program that ends leaves the next its own, not the ended one's (findings 0061).
+ * Never returns. */
 void __attribute__((noreturn)) gate_resume(struct gate_space *s)
 {
-	cur = s;
-	tss[1] = (unsigned int)s->kstack_top;
-	gate_resume_frame(s->cr3, s->frame);
+	gate_switch_next(s);
 }
 
 /* Switch to s from the space that was running: save the running one's heap
- * globals, then load s's.  gate_resume alone is not enough here: cur still
+ * globals, then load s's.  gate_resume does the same, and cur still
  * points at the space that just exited (or whose turn is over). */
 void __attribute__((noreturn)) gate_switch_next(struct gate_space *s)
 {

@@ -13,8 +13,9 @@
 # Rung 3 stopped on the jig the moment BYTE's sieve exited (findings 0061): a
 # program that ends leaves the next with its memory count, and a debug line was
 # left in.  One red test for each here; car 3 itself is the run after.
-part       = "PART.gate@3: a program that ends leaves the next its own Linux memory, and a stopped program shows one line (car 3, before rung 3 again)"
-tests      = ["gate.elf-two-shares@1", "gate.elf-stopped-shares@1"]
+# Both passed on 2026-11-28 (findings 0062); this is rung 3 again.
+part       = "PART.gate@3: Dave Plummer's sieve, a Linux program file, beside the stopwatch on the sharing kernel (car 3, rung 3)"
+tests      = ["gate.drag-shares@1"]
 at         = "40ce2ee"
 budget_usd = 0
 max_tries  = 10
