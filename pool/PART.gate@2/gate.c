@@ -133,6 +133,7 @@ static unsigned long brk_lo, brk_cur, map_lo, map_top;	/* a Linux program's heap
 static unsigned long hole[HMAX][2];	/* freed room between in-use regions, as [base, end) */
 static int nhole;
 static const struct door *calls;
+static unsigned long ms_start;	/* the door's ms when the program started: its CLOCK_PROCESS_CPUTIME_ID is counted from here, not from boot (findings 0039) */
 
 /* Is [p, p+n) all inside what ring 3 may touch? */
 static int user_ok(unsigned long p, unsigned long n)
@@ -530,9 +531,11 @@ static long syscall(const unsigned long *frame)
 			if (!user_ok(b, 16))
 				return -EFAULT;
 			t = (unsigned long *)b;
-			m = calls->ms();
-			t[0] = m / 1000;		/* seconds */
-			t[1] = (m % 1000) * 1000000;	/* nanoseconds */
+			m = calls->ms() - ms_start;	/* the door's ms is since boot; the program's CPU time is since it started */
+			t[0] = m / 1000;			/* seconds: two 32-bit halves, the top one 0, as Linux's clock_gettime64 lays it out */
+			t[1] = 0;
+			t[2] = (m % 1000) * 1000000;	/* nanoseconds: two 32-bit halves, the top one 0 */
+			t[3] = 0;
 			return 0;
 		}
 		return -ENOSYS;
@@ -850,6 +853,7 @@ void __attribute__((noreturn)) gate_exec(unsigned long entry, unsigned long phys
 	tables_init();
 	paging_on(s->cr3);
 	sse_init(s);
+	ms_start = calls->ms();		/* its CPU clock starts now, as Linux counts a program's from its start */
 	gate_enter(entry, esp, 0x002);	/* interrupts off, I/O privilege 0 */
 }
 
