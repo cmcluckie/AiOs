@@ -1,0 +1,11 @@
+id      = "0143"
+date    = 2026-11-29
+kind    = "tests"
+touches = ["tests/expected/gate.drag-shares@1.check", "pool/PART.gate@3/gate.c", "findings/0066.md"]
+asked   = "The 3090's clock fix (plan-dragshare job 1, hand-in 2, findings 0066) taken into PART.gate@3 though the judge refused it; car 3's check corrected to read a line that follows the stopwatch's on one line as a second shown and a line of the other program's."
+options = ["take both", "correct the check and run the 3090 again", "leave the check and have the kernel end the stopwatch's line"]
+default = "take both"
+chose   = "take both"
+why     = "The judge refused the fix on a test that was wrong: the jig's console shows the sieve finishing at 00:05 on the stopwatch's line, three boots in three, and no second skipped (findings 0066 item 3).  The kernel is not changed to suit a test (decision 0133)."
+by      = "KEY.chris@1"
+drafted = "Claude"

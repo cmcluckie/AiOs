@@ -7,8 +7,14 @@
 # "mckoss-c830;PASSES;5.0;1;..." line), with at least one pass, and at least
 # two seconds ticked over while the sieve was still working: the two really ran
 # at once (findings 0040).
-sh "$(dirname "$0")/stopwatch.ticks@1.check" "$1" "$2" > /tmp/drag.$$ 2>&1 || { cat /tmp/drag.$$; rm -f /tmp/drag.$$; exit 1; }
-rm -f /tmp/drag.$$
+# The stopwatch redraws its line in place and never ends it, so what another
+# program prints in the same instant follows it on one line ("00:05mckoss-c830;
+# ..."): that is a second shown and a line of the other program's, and is read
+# as both (findings 0066, as findings 0056 for rung 1).
+awk '{ if (match($2, /^[0-9][0-9]:[0-9][0-9]./)) { rest = substr($0, index($0, $2) + 5); print $1, substr($2, 1, 5); print $1, rest } else print }' "$1" > /tmp/dragc.$$
+set -- /tmp/dragc.$$ "$2"
+trap 'rm -f /tmp/dragc.$$ /tmp/drag.$$' EXIT
+sh "$(dirname "$0")/stopwatch.ticks@1.check" "$1" "$2" > /tmp/drag.$$ 2>&1 || { cat /tmp/drag.$$; exit 1; }
 awk '
 $2 ~ /^mckoss-c830;/ { split($2, f, ";"); if (f[2] + 0 < 1) { print "the sieve finished no passes: " $2; exit 1 } done = $1; passes = f[2]; next }
 $2 ~ /Expected .* primes/ { print "the sieve says its count is wrong: " substr($0, index($0, $2)); exit 1 }

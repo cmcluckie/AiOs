@@ -560,8 +560,10 @@ static long syscall(const unsigned long *frame)
 				return -EFAULT;
 			t = (unsigned long *)b;
 			m = calls->ms();
-			t[0] = m / 1000;		/* seconds */
-			t[1] = (m % 1000) * 1000000;	/* nanoseconds */
+			t[0] = m / 1000;		/* seconds, low 32 bits */
+			t[1] = 0;			/* seconds, high 32 bits: zero */
+			t[2] = (m % 1000) * 1000000;	/* nanoseconds, low 32 bits */
+			t[3] = 0;			/* nanoseconds, high 32 bits: zero */
 			return 0;
 		}
 		return -ENOSYS;
