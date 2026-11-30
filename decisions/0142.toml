@@ -1,0 +1,11 @@
+id      = "0142"
+date    = 2026-11-29
+kind    = "tests"
+touches = ["tests/gate.elf-clock-shares@1.toml", "tests/programs/dragshare-rungs.sh", "specs/gate.24@1.toml", "petitions/0016.toml", "agent/plans/dragshare.toml", "findings/0065.md"]
+asked   = "A red test for car 3's clock (findings 0065): on the sharing kernel a Linux program's clock_gettime64 answers in Linux's shape (TST.gate.elf-clock-shares@1, SPEC.gate.24@1), asked for by petition 0016; the plan set to it."
+options = ["take it and run the 3090 on it", "run rung 3 as it is", "fix car 2's clock first and copy it over"]
+default = "take it and run the 3090 on it"
+chose   = "take it and run the 3090 on it"
+why     = "Car 3 finished two times in six on one build (findings 0065); rung 3's own test is red or green by the run and cannot say why.  The fix is the 3090's to write."
+by      = "KEY.chris@1"
+drafted = "Claude"

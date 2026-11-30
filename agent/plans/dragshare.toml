@@ -19,9 +19,11 @@
 # that ends leaves the next its SSE registers.  One red test for each here; car
 # 3 itself is the run after.
 # Both passed (findings 0064), and car 3 finished once on the jig and once did
-# not, on the same code.  This is rung 3 again.
-part       = "PART.gate@3: Dave Plummer's sieve, a Linux program file, beside the stopwatch on the sharing kernel (car 3, rung 3)"
-tests      = ["gate.drag-shares@1"]
+# not, on the same code.  Six runs on the jig: two finished (findings 0065).  The
+# sieve stops by a clock that answers in the wrong shape; one red test for that
+# here, then car 3 six times again.
+part       = "PART.gate@3: a Linux program's clock answers in Linux's shape on the sharing kernel (car 3, before rung 3 again)"
+tests      = ["gate.elf-clock-shares@1"]
 at         = "40ce2ee"
 budget_usd = 0
 max_tries  = 10

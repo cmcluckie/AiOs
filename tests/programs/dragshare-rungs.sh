@@ -19,6 +19,10 @@
 #           xmm0 to xmm7; the first counts to 60 million and exits, the second
 #           to 200 million, and both print "xmm kept": a program that ends
 #           leaves the next its own registers (findings 0063)
+#   clock   a Linux program asks its CPU time with clock_gettime64 until two
+#           seconds have gone by and prints "clock shape ok": the answer is two
+#           64-bit numbers, seconds then nanoseconds, each with its top half
+#           zero, as dragcalls.sh shape asks of a lone one (findings 0065)
 #   stopped a Linux program that writes to address 4: the gate stops it alone,
 #           with one Guru Meditation line and no other line of the kernel's
 # Either way the stopwatch must tick at least two seconds, no program may be
@@ -73,8 +77,9 @@ red() { echo "$1"; seen; exit 1; }
 case "$mode" in
 hello) def=HELLO; want="elf hello" ;; heap) def=ORDER; want="order rounds 20000" ;;
 two) def="FILL -DLATE"; want= ;;
+clock) def=SHAPE; want="clock shape ok" ;;
 float) def=FLOAT; want="float ok 8064" ;; xmm) def="XMM -DPAT=0x80 -DSPIN=200"; want="xmm kept" ;; stopped) def=TOUCH; want= ;;
-*) fail "no mode '$mode': hello, heap, two, float, xmm or stopped" ;;
+*) fail "no mode '$mode': hello, heap, two, float, xmm, clock or stopped" ;;
 esac
 sh jig/aios build dragshare > "$t/build" 2>&1 || fail "the dragshare flavor does not build: $(tail -1 "$t/build")"
 # shellcheck disable=SC2086
@@ -115,6 +120,10 @@ if [ "$mode" = xmm ]; then
 	lost=$(grep -m1 -o 'xmm lost: register [0-9]*' "$t/got")
 	[ -z "$lost" ] || red "a program found another's numbers in its registers after one ended: $lost"
 	[ "$(grep -c 'xmm kept$' "$t/got")" -eq 2 ] || red "two programs should each print \"xmm kept\": $(grep -v '^[0-9][0-9]:[0-9][0-9]$' "$t/got" | tr '\n' ' ' | cut -c1-120)"
+fi
+if [ "$mode" = clock ]; then
+	wrong=$(grep -o 'clock shape wrong.*' "$t/got" | tr '\n' ' ' | cut -c1-200)
+	[ -z "$wrong" ] || red "$wrong"
 fi
 # the line may follow the stopwatch's on the shared console: it redraws its own in place and never ends it
 grep -q "$want\$" "$t/got" || red "the Linux program never printed \"$want\": $(tr '\n' ' ' < "$t/got" | cut -c1-120)"
