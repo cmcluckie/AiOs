@@ -1,0 +1,11 @@
+id      = "0145"
+date    = 2026-11-30
+kind    = "tests"
+touches = ["tests/agent.redo@1.toml", "tests/programs/agent.sh", "tests/fixtures/agent/direct/redo/1.json", "tests/fixtures/agent/direct/redo/2.json", "tests/fixtures/agent/direct/redo/3.json", "tests/fixtures/agent/direct/redo/4.json", "tests/fixtures/agent/direct/redo/5.json", "tests/mutations.txt", "specs/agent.15@1.toml", "agent/mechanic/src/direct.rs", "findings/0072.md"]
+asked   = "A test in the plan that has passed is not given to a builder again, and the director is told in words that it passed (SPEC.agent.15@1, TST.agent.redo@1, three mutations; findings 0072)."
+options = ["refuse in the program and say so in the answer", "a new director prompt that explains the note", "end the part by itself when the last test passes"]
+default = "refuse in the program and say so in the answer"
+chose   = "refuse in the program and say so in the answer"
+why     = "The program already knows which tests passed; a rule it can check is not left to a prompt (findings 0072 item 3).  The director still writes the report, so the part is not ended for it."
+by      = "KEY.chris@1"
+drafted = "Claude"

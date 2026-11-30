@@ -258,7 +258,22 @@ impl Director {
         }
         self.log(&format!("result: {status}\n```\n{nt}```"));
         self.say(&format!("job {id}: {status}"));
-        let mut answer = format!("Job {id}, {test}: {status}.\nIts result note, written by the program from what the tests printed on the jig:\n{nt}");
+        let mut answer = format!("Job {id}, {test}: {status}.\n");
+        if passed {
+            // the note counts the whole suite, so a pass beside tests red from before reads
+            // "fail" there; the director took that for the job's and gave it again (findings 0072)
+            answer += &format!("{test} PASSED: it is green, and nothing that was green went red.  This job is finished; {test} is not to be given again.\n");
+            if !nt.contains("\nstatus        = \"pass\"\n") && !nt.starts_with("status        = \"pass\"") {
+                answer += "The note below counts every test in the suite.  Its status says fail and its failing list names tests that were red before this job started: they are not this job's doing, and are yours only where the plan names them.\n";
+            }
+            let not_yet: Vec<&str> = self.p.tests.iter().zip(&self.passed).filter(|(_, p)| !**p).map(|(t, _)| t.as_str()).collect();
+            if not_yet.is_empty() {
+                answer += "Every test in the plan has now passed.  Call done.\n";
+            } else {
+                answer += &format!("Still to pass in the plan: {}\n", not_yet.join(" "));
+            }
+        }
+        answer += &format!("Its result note, written by the program from what the tests printed on the jig:\n{nt}");
         if !passed && !self.p.exam && carries(&run_dir, test) {
             answer += "Its change built and broke nothing that was green, so the next builder on this test starts from it, with the change on its disk, and is shown it and what the test printed: not from a clean checkout.  A hint should say what is still wrong with it.\n";
         }
@@ -356,6 +371,17 @@ impl Hooks for Director {
                 let test = s("test").unwrap_or_default();
                 if !self.p.tests.contains(&test) {
                     return Step::Answer(format!("refused: {} is not a test in the plan.  The plan's tests: {}", if test.is_empty() { "(no test)" } else { &test }, self.p.tests.join(" ")));
+                }
+                // a test that has passed is done: the program knows, whatever the director read (findings 0072)
+                if let Some(i) = self.p.tests.iter().position(|t| *t == test) {
+                    if self.passed[i] {
+                        let not_yet: Vec<&str> = self.p.tests.iter().zip(&self.passed).filter(|(_, p)| !**p).map(|(t, _)| t.as_str()).collect();
+                        return Step::Answer(if not_yet.is_empty() {
+                            format!("refused: {test} has passed, and so has every test in the plan.  No builder was started.  Call done.")
+                        } else {
+                            format!("refused: {test} has passed.  No builder was started.  Not yet: {}", not_yet.join(" "))
+                        });
+                    }
                 }
                 if self.jobs.len() as u64 >= self.p.max_tries {
                     let why = format!("all {} tries in the plan were used", self.p.max_tries);

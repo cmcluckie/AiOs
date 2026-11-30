@@ -18,6 +18,7 @@
 #   sh tests/programs/agent.sh bedrock TST.agent.bedrock@1: gear 2, and what it may spend
 #   sh tests/programs/agent.sh friend  TST.agent.friend@1: call a friend when the card is out of its depth
 #   sh tests/programs/agent.sh carry   TST.agent.carry@1: a builder starts from the last change that built
+#   sh tests/programs/agent.sh redo    TST.agent.redo@1: a test that has passed is not given again
 #
 # Exit 0 green, 1 red, 2 where there is no cargo: the agent is built and tested in
 # WSL beside Ollama, and the jig has no Rust toolchain (design.md's tool table).
@@ -778,7 +779,7 @@ FAKE
 	grep -q '^  older .*0 builders, - calls, peak -  director peak 900  - minutes' "$t/parts" ||
 		fail "a part recorded before the columns is not shown with dashes: $(grep older "$t/parts")"
 	echo "a builder's note says its calls, peak context and minutes, and its run its calls and seconds; a director adds its own peak, as of the job, to each note it is shown, and records its calls and seconds; the card shows each part's builders, their calls and biggest peak, the director's peak and the wall minutes, and dashes for a part from before" ;;
-direct)
+direct|redo)
 	# the director's replies are saved ones; its builders are a stand-in that hands back,
 	# for each try, the result the case's script line says, as a real note (agent note)
 	cat > "$t/builder" <<'FAKE'
@@ -805,6 +806,27 @@ FAKE
 		o="$t/out/$1"
 	}
 	tool() { jq -r "[.messages[] | select(.role == \"tool\")][$2].content" "$t/$1/sent-$3.json"; }
+	if [ "$1" = redo ]; then
+		# a pass beside a test that was red before the job: the note's status says fail (it
+		# counts the whole suite), and the director took that for the job's and gave the test
+		# again, three plans running (findings 0072).  The answer now says the test passed, in
+		# words, before the note; and a test that has passed is refused, with no builder started
+		direct redo 'pass toy.old@1|pass toy.old@1|pass toy.old@1|pass toy.old@1'
+		[ $rc -eq 0 ] || fail "a director whose two tests passed beside one red from before gave exit $rc: $(cat "$t/redo.out" "$t/redo.err" | head -3 | tr '\n' ' ')"
+		[ "$(ls "$t"/seen-redo-*.toml | wc -l)" -eq 2 ] || fail "$(ls "$t"/seen-redo-*.toml | wc -l) builders started for two tests that each passed first time, not 2: a passed test was given again"
+		tool redo 0 2 | grep -q '^status        = "fail"$' || fail "the case is not the one meant: the note beside the pass does not say status fail"
+		tool redo 0 2 | sed -n 2p | grep -q '^toy.answer@1 PASSED: it is green, and nothing that was green went red.  This job is finished; toy.answer@1 is not to be given again.$' ||
+			fail "the answer for a pass does not say so in words before the note: $(tool redo 0 2 | sed -n 2p)"
+		tool redo 0 2 | grep -q '^The note below counts every test in the suite.  Its status says fail and its failing list names tests that were red before this job started' ||
+			fail "the answer for a pass does not say why its note says fail"
+		tool redo 0 2 | grep -q '^Still to pass in the plan: toy.other@1$' || fail "the answer for a pass does not say what is left in the plan: $(tool redo 0 2 | sed -n 4p)"
+		tool redo 1 3 | grep -q '^refused: toy.answer@1 has passed.  No builder was started.  Not yet: toy.other@1$' || fail "a test that had passed was given again: $(tool redo 1 3 | head -1)"
+		tool redo 2 4 | grep -q '^Every test in the plan has now passed.  Call done.$' || fail "the answer for the last pass does not say to call done"
+		tool redo 3 5 | grep -q '^refused: toy.other@1 has passed, and so has every test in the plan.  No builder was started.  Call done.$' || fail "the last test, passed, was given again: $(tool redo 3 5 | head -1)"
+		grep -q '^# redo: done$' "$o/report.md" && grep -q 'in 2 job(s)' "$o/report.md" || fail "the part report does not say done in 2 jobs: $(head -3 "$o/report.md" | tr '\n' ' ')"
+		echo "a pass beside a test red from before: the director is told in words that the test passed, why its note says fail and what is left; a passed test given again starts no builder; done in 2 jobs"
+		exit 0
+	fi
 	direct done 'fail toy.answer@1 toy.other@1|pass|pass'
 	[ $rc -eq 0 ] || fail "a director whose tests both passed gave exit $rc: $(cat "$t/done.out" "$t/done.err" | head -3 | tr '\n' ' ')"
 	tool done 0 2 | grep -q '^builder@1:[0-9]*: - An instruction the processor may not have.*CPUID' || fail "search_prompts did not find CPUID in the library's builder@1: $(tool done 0 2 | head -1)"
