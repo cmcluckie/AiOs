@@ -28,6 +28,11 @@ CLAUDE.md, under The series.
 - **Plain English, talked not typed.**  Reads like he's explaining it across
   a table.  Short sentences, then the odd long excited one that runs on a bit
   because he's into it.  That's fine.  Don't polish it flat.
+- **The fragments are his.**  "Twice."  "It didn't."  "Eight.  Not fifteen
+  thousand.  Eight."  A commenter on part 20 called the style "slightly
+  disjointed"; Chris, 2026-11-30: "that IS how I write."  Don't join them up,
+  and an editor's pass is told not to touch the style: structure and content
+  only.
 - **Cheeky.**  A joke or a wry aside every few paragraphs, usually at his own
   expense or at the absurdity of software.  "Why are you installing all that?"
   energy.  Never at a person, never mean.
