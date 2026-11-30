@@ -19,6 +19,7 @@
 #   sh tests/programs/agent.sh friend  TST.agent.friend@1: call a friend when the card is out of its depth
 #   sh tests/programs/agent.sh carry   TST.agent.carry@1: a builder starts from the last change that built
 #   sh tests/programs/agent.sh redo    TST.agent.redo@1: a test that has passed is not given again
+#   sh tests/programs/agent.sh torn    TST.agent.torn@1: a fix and another test that disagree go to strategic
 #
 # Exit 0 green, 1 red, 2 where there is no cargo: the agent is built and tested in
 # WSL beside Ollama, and the jig has no Rust toolchain (design.md's tool table).
@@ -412,6 +413,36 @@ FAKE
 	ls "$t"/runs-dstuck/*-friend-direct-dstuck-*/run.toml > /dev/null 2>&1 || fail "the director's friend call is not in runs/: $(ls "$t/runs-dstuck")"
 	unset AIOS_AWS
 	echo "a builder calls a friend at friend_at calls with nothing handed in, after friend_bad_builds hand-ins that did not build, or at friend_latest; the friend, on Bedrock with friend@3, is shown why, the test, what it prints now (with a carried change, not at the commit), what the builder did and the files it changed; it looks at the builder's copy for itself, ten looks at most; a briefing that quotes a line the file does not hold is refused; only the briefing reaches the builder, with each place and its quote; a hand-in after it that is still not a pass brings one follow-up, told its own briefing; the cost, with what Bedrock kept between its turns at the cache's prices, the calls and how it went are in the run, each call in runs/; with no share left it is not called and the builder goes on alone; a job with no friend never calls; a stuck director calls once with the plan and its log, is given the briefing and goes on, and passes its builders what is left of the friend's share" ;;
+torn)
+	# the test given green and the same other test newly red, three hand-ins running: the
+	# builder is stopped and strategic asked, with the lines (findings 0066, 0068, 0073).
+	# A right fix was sent back nine times for a test that was wrong, an hour and a half
+	toy
+	mkdir "$t/torn"; for i in 1 2 3 4 5; do cp "$fx/build/6.json" "$t/torn/$i.json"; done
+	run torn '' 1
+	o="$t/out/toy-try1"
+	[ $rc -eq 1 ] && [ "$(rt result)" = '"fail"' ] && [ "$(rt ended)" = '"asked"' ] ||
+		fail "three hand-ins with the test green and toy.other red each time did not stop the builder to ask: exit $rc, $(grep -E '^(result|ended)' "$o/run.toml" | tr '\n' ' ')$(head -2 "$t/torn.err")"
+	[ -f "$t/torn/sent-3.json" ] && [ ! -f "$t/torn/sent-4.json" ] || fail "the builder was not stopped on the third hand-in: $(ls "$t/torn" | grep -c sent-) calls"
+	w=$(rt why)
+	for want in 'TST.toy.answer@1 has been green on the last 3 hand-ins' 'were red: TST.toy.other@1\.' 'Before the job: PASS  TST.toy.other@1  0s  fine\.' 'With the fix: FAIL  TST.toy.other@1  0s  broken by the fix'; do
+		echo "$w" | grep -q "$want" || fail "the question does not say: $want: $w"
+	done
+	echo "$w" | grep -q 'toy.old' && fail "the question names a test that was red before the job: $w"
+	grep -lx 'ended         = "asked"' "$t"/runs/*/run.toml > /dev/null 2>&1 || fail "the run is not recorded in runs/ as ended asked"
+	# two in a row is not three: the builder goes on, and the right fix passes
+	mkdir "$t/two"; cp "$fx/build/6.json" "$t/two/1.json"; cp "$fx/build/6.json" "$t/two/2.json"; cp "$fx/build/8.json" "$t/two/3.json"
+	run two '' 2
+	o="$t/out/toy-try2"
+	[ $rc -eq 0 ] && [ "$(rt ended)" = '"pass"' ] || fail "two hand-ins with another test red, then the right fix, did not pass: exit $rc, $(rt ended)"
+	# a hand-in between that leaves the given test red starts the count again
+	mkdir "$t/reset"; n=0; for f in build/6 build/6 torn/wrong build/6 build/6 build/8; do n=$((n+1)); cp "$fx/$f.json" "$t/reset/$n.json"; done
+	run reset '' 3
+	o="$t/out/toy-try3"
+	[ $rc -eq 0 ] && [ "$(rt ended)" = '"pass"' ] && [ -f "$t/reset/sent-6.json" ] || fail "four such hand-ins, never three in a row, stopped the builder: exit $rc, $(rt ended)"
+	said=$(sh "$0" torn-direct 2>&1 | tail -1); [ "$said" = "the part stops with the program's question" ] || fail "the director's half: $said"
+	echo "a builder whose test is green while the same other test is red three hand-ins running is stopped, and strategic asked with the test's line before and after; two in a row, or three not in a row, go on; the part stops with the program's question and no second builder"
+	;;
 carry)
 	# a fix builder starts from the change of the builder before it, when that change
 	# built and broke nothing (findings 0054), as a lifter starts from the last lift
@@ -779,7 +810,7 @@ FAKE
 	grep -q '^  older .*0 builders, - calls, peak -  director peak 900  - minutes' "$t/parts" ||
 		fail "a part recorded before the columns is not shown with dashes: $(grep older "$t/parts")"
 	echo "a builder's note says its calls, peak context and minutes, and its run its calls and seconds; a director adds its own peak, as of the job, to each note it is shown, and records its calls and seconds; the card shows each part's builders, their calls and biggest peak, the director's peak and the wall minutes, and dashes for a part from before" ;;
-direct|redo)
+direct|redo|torn-direct)
 	# the director's replies are saved ones; its builders are a stand-in that hands back,
 	# for each try, the result the case's script line says, as a real note (agent note)
 	cat > "$t/builder" <<'FAKE'
@@ -791,7 +822,8 @@ set -- $(sed -n "${try}p" "$T/script"); res=$1; shift
 o=$AGENT_OUT/$job-try$try; mkdir -p "$o"
 { for f in "$@"; do echo "FAIL  TST.$f  1s  $f is still red, and the builder's fix did not change what the probe saw on the screen at all"; done
   echo "PASS  TST.toy.base@1  0s  fine"; echo "# summary"; } | "$T/agent" note "$job" "$try" 1000 60 pool/PART.toy@1/toy.c > "$o/note.toml"
-printf 'result       = "%s"\nended        = "%s"\nwhy          = ""\ndollars      = %s\n' "$res" "$res" "${DOLLARS:-0}" > "$o/run.toml"
+r=$res; w=; [ "$res" = asked ] && { r=fail; w="TST.toy.answer@1 has been green on the last 3 hand-ins, and each time the same test(s) that were green before the job were red: TST.toy.other@1."; }
+printf 'result       = "%s"\nended        = "%s"\nwhy          = "%s"\ndollars      = %s\n' "$r" "$res" "$w" "${DOLLARS:-0}" > "$o/run.toml"
 [ "$res" = pass ]
 FAKE
 	plan() {	# plan CASE [EXTRA-LINES]: two toy tests, gear 1, the library's prompts
@@ -806,6 +838,17 @@ FAKE
 		o="$t/out/$1"
 	}
 	tool() { jq -r "[.messages[] | select(.role == \"tool\")][$2].content" "$t/$1/sent-$3.json"; }
+	if [ "$1" = torn-direct ]; then
+		# a builder the program stopped to ask ends the part with the question for strategic:
+		# no second builder, though the director's saved reply gives another job
+		direct torn 'asked toy.other@1|pass'
+		[ $rc -eq 1 ] && [ "$(ls "$t"/seen-torn-*.toml | wc -l)" -eq 1 ] || fail "a builder stopped to ask did not stop the part, or another builder was started: exit $rc, $(ls "$t"/seen-torn-*.toml | wc -l) builder(s)"
+		grep -q '^# torn stopped: asked$' "$o/question.md" && grep -q '^The program asks, for the builder of torn-1: TST.toy.answer@1 has been green on the last 3 hand-ins' "$o/question.md" && ! grep -q '^The director asks' "$o/question.md" ||
+			fail "the question note does not carry the program's question as the program's: $(sed -n 1,6p "$o/question.md" | tr '\n' ' ')"
+		grep -q '^- torn-1, toy.answer@1: fail, ended asked' "$o/report.md" || fail "the part report does not list the job as ended asked: $(grep '^- ' "$o/report.md")"
+		echo "the part stops with the program's question"
+		exit 0
+	fi
 	if [ "$1" = redo ]; then
 		# a pass beside a test that was red before the job: the note's status says fail (it
 		# counts the whole suite), and the director took that for the job's and gave the test

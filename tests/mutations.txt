@@ -382,6 +382,11 @@ agent.direct@1 | red | agent/mechanic/src/direct.rs | s/(self.p.budget_usd - sel
 agent.redo@1 | red | agent/mechanic/src/direct.rs | s/if self.passed\[i\] {/if false \&\& self.passed[i] {/ | a test that has passed is given to another builder (findings 0072)
 agent.redo@1 | red | agent/mechanic/src/direct.rs | s/answer += \&format!("{test} PASSED: .*$// | a pass beside a test red from before is shown to the director as its note alone, which says fail
 agent.redo@1 | red | agent/mechanic/src/direct.rs | s/answer += "Every test in the plan has now passed.  Call done.\\n";// | the director is not told the plan is done when its last test passes
+agent.torn@1 | red | agent/mechanic/src/build.rs | s/if self.torn_runs >= SAME_RED {/if false \&\& self.torn_runs >= SAME_RED {/ | a builder whose right fix turns another test red is sent back for as long as it has calls (findings 0066)
+agent.torn@1 | red | agent/mechanic/src/build.rs | s/pub const SAME_RED: u32 = 3;/pub const SAME_RED: u32 = 2;/ | a builder is stopped on the second such hand-in, before it has had a try at what it broke
+agent.torn@1 | red | agent/mechanic/src/build.rs | s/self.torn_key.clear();//; s/            self.torn_runs = 0;// | hand-ins that were not in a row are counted as if they were
+agent.torn@1 | red | agent/mechanic/src/build.rs | s/judge::lines_of(\&before, \&codes)/judge::lines_of(\&after, \&codes)/ | the question shows what the other test says now as what it said before the job
+agent.torn@1 | red | agent/mechanic/src/direct.rs | s/let asked = if s("ended") == "asked" { Some(s("why")) } else { None };/let asked: Option<String> = None;/ | the director gives the test to another builder after the program stopped one to ask
 agent.bedrock@1 | red | agent/mechanic/src/record.rs | s/if meta.permissions().mode() \& 0o077 != 0 {/if false \&\& meta.permissions().mode() \& 0o077 != 0 {/ | a key file anyone on the machine can read is used
 agent.bedrock@1 | red | agent/runtime/src/model.rs | s/let id = ids\[used\].clone();/let id = String::from("t-0-0");/ | a tool's answer is handed back against a call that was never made, and Bedrock refuses the turn
 agent.bedrock@1 | red | agent/runtime/src/model.rs | s/let last_is_user = out.last().map(|m| m\["role"\] == "user").unwrap_or(false);/let last_is_user = false;/ | two user turns in a row, which Converse refuses

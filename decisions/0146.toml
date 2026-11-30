@@ -1,0 +1,11 @@
+id      = "0146"
+date    = 2026-11-30
+kind    = "tests"
+touches = ["tests/agent.torn@1.toml", "tests/programs/agent.sh", "tests/fixtures/agent/torn/wrong.json", "tests/fixtures/agent/direct/torn/1.json", "tests/fixtures/agent/direct/torn/2.json", "tests/mutations.txt", "specs/agent.16@1.toml", "jig/runs", "agent/mechanic/src/build.rs", "agent/mechanic/src/judge.rs", "agent/mechanic/src/direct.rs", "findings/0073.md"]
+asked   = "A builder whose test is green while the same other tests are red, three hand-ins in a row, is stopped and strategic asked, with the lines (SPEC.agent.16@1, TST.agent.torn@1, five mutations; findings 0073); jig/runs takes asked as an ending.  The friend stays as it is."
+options = ["stop and ask at three in a row", "stop and ask at the first", "leave it to the friend", "a friend@4 that may not give the changed line"]
+default = "stop and ask at three in a row"
+chose   = "stop and ask at three in a row"
+why     = "Chris, 2026-11-30: ok to stopping and asking; and on the friend, \"We made that decision a while ago to have claude help more than hints.\"  Three, so a builder that broke something has a try at mending it (findings 0073 item 3)."
+by      = "KEY.chris@1"
+drafted = "Claude"

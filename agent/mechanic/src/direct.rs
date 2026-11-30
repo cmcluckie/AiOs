@@ -277,7 +277,13 @@ impl Director {
         if !passed && !self.p.exam && carries(&run_dir, test) {
             answer += "Its change built and broke nothing that was green, so the next builder on this test starts from it, with the change on its disk, and is shown it and what the test printed: not from a clean checkout.  A hint should say what is still wrong with it.\n";
         }
-        self.jobs.push(JobDone { id, test: test.into(), status, note: nt });
+        let asked = if s("ended") == "asked" { Some(s("why")) } else { None };
+        self.jobs.push(JobDone { id: id.clone(), test: test.into(), status, note: nt });
+        if let Some(q) = asked {
+            // the builder's fix and another test disagree: strategic's to settle, not another builder's (findings 0073)
+            self.words = format!("The program asks, for the builder of {id}: {q}");
+            return Err(("asked".into(), format!("on {id} the test given went green and another went red, hand-in after hand-in; the program stopped the builder to ask")));
+        }
         Ok(answer)
     }
 }
@@ -620,7 +626,9 @@ pub fn run(planpath: &str) -> i32 {
     let _ = fs::write(dir.join("report.md"), &report);
     if how != "done" {
         let mut q = format!("# {id} stopped: {how}\n\n{why}\n");
-        if how == "asked" {
+        if how == "asked" && d.words.starts_with("The program asks") {
+            q += &format!("\n{}\n", d.words);
+        } else if how == "asked" {
             q += &format!("\nThe director asks:\n\n{}\n", d.words);
         }
         q += &format!(

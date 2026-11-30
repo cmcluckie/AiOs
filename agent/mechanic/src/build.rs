@@ -6,6 +6,10 @@
 //! the two benches differ only in what is being raced.
 
 use crate::judge::{self, Jig};
+
+/// Hand-ins in a row with the given test green and the same other tests newly red
+/// before the builder stops and strategic is asked (findings 0073).
+pub const SAME_RED: u32 = 3;
 use crate::look;
 use crate::friend;
 use crate::note;
@@ -201,6 +205,9 @@ struct Builder<'a> {
     read: Vec<String>,      // the files it has read, oldest first, for the friend to read too
     told: String,           // what its last hand-in was told
     bad_builds: u64,        // hand-ins whose test said the flavor did not build
+    torn_key: String,       // the tests that went red on the last hand-in whose given test was green
+    torn_runs: u32,         // hand-ins in a row with the given test green and those same tests newly red
+    torn: Option<String>,   // the question for strategic, once that has happened SAME_RED times
     given: String,          // the test and its clause, and the director's hint: the job without its first red line
     now: String,            // what the test prints now, with what is on disk
     friend_calls: u64,      // calls made to the friend, two at most: a briefing, and one follow-up
@@ -333,6 +340,32 @@ impl Builder<'_> {
         say(self.quiet, &format!("hand-in {h}: {}: {}", self.result, runtime::model::cut(&self.line, 140)));
         if v.pass {
             return format!("Hand-in {h} judged: pass.  {}.", v.line);
+        }
+        // The given test green and the same other tests newly red, hand-in after hand-in:
+        // either the fix breaks them, or they are wrong, or they were green by luck before.
+        // The program cannot tell which, and a builder sent back again cannot fix a test:
+        // it stops and asks, with the lines (findings 0066, 0068, 0073)
+        if v.green && !v.newly_red.is_empty() {
+            let mut codes: Vec<String> = v.newly_red.iter().map(|l| judge::code_of(l)).collect();
+            codes.sort();
+            codes.dedup();
+            let key = codes.join(" ");
+            if key == self.torn_key {
+                self.torn_runs += 1;
+            } else {
+                self.torn_key = key;
+                self.torn_runs = 1;
+            }
+            if self.torn_runs >= SAME_RED {
+                let cut = |v: Vec<String>| v.iter().map(|l| runtime::model::cut(l, 300)).collect::<Vec<_>>().join(" | ");
+                self.torn = Some(format!(
+                    "TST.{} has been green on the last {} hand-ins, and each time the same test(s) that were green before the job were red: {}.  Either the fix breaks them, or they are wrong, or they were green by luck: the program cannot tell.  Before the job: {}.  With the fix: {}",
+                    self.code.trim_start_matches("TST."), self.torn_runs, self.torn_key, cut(judge::lines_of(&before, &codes)), cut(v.newly_red.clone())
+                ));
+            }
+        } else {
+            self.torn_key.clear();
+            self.torn_runs = 0;
         }
         let mut a = format!("Hand-in {h} judged: fail.  {}.", v.line);
         if !v.newly_red.is_empty() {
@@ -559,6 +592,8 @@ impl Hooks for Builder<'_> {
                 let a = self.submit(args);
                 if self.result == "pass" {
                     Step::Finish(a, "pass".into(), String::new())
+                } else if let Some(q) = self.torn.clone() {
+                    Step::Finish(a, "asked".into(), q)
                 } else {
                     Step::Answer(a)
                 }
@@ -775,6 +810,9 @@ pub fn run(jobpath: &str) -> i32 {
         read: vec![],
         told: String::new(),
         bad_builds: 0,
+        torn_key: String::new(),
+        torn_runs: 0,
+        torn: None,
         given: given.clone(),
         now: now.clone(),
         friend_calls: 0,

@@ -202,8 +202,20 @@ fn has(m: &BTreeMap<String, Vec<(String, String)>>, code: &str, word: &str) -> b
     m.get(code).map(|v| v.iter().any(|(w, _)| w == word)).unwrap_or(false)
 }
 
+/// The PASS, FAIL and SKIP lines a suite printed for these tests, in its order.
+pub fn lines_of(out: &str, codes: &[String]) -> Vec<String> {
+    let m = results(out);
+    codes.iter().flat_map(|c| m.get(c).into_iter().flatten().map(|(_, l)| l.clone())).collect()
+}
+
+/// The test a line that counts against a fix is about: the word after FAIL or GONE.
+pub fn code_of(line: &str) -> String {
+    line.trim_start_matches(' ').split("  ").nth(1).unwrap_or("").to_string()
+}
+
 pub struct Verdict {
     pub pass: bool,
+    pub green: bool,           // the test it was given printed PASS and no FAIL
     pub line: String,          // one line saying why
     pub newly_red: Vec<String>, // the lines that count against the fix
 }
@@ -230,7 +242,7 @@ pub fn verdict(before: &str, after: &str, code: &str) -> Verdict {
         }
     }
     if green && newly.is_empty() {
-        return Verdict { pass: true, line: "the red test passed and nothing that was green went red".into(), newly_red: newly };
+        return Verdict { pass: true, green, line: "the red test passed and nothing that was green went red".into(), newly_red: newly };
     }
     let shown: Vec<String> = newly.iter().take(2).map(|l| runtime::model::cut(l, 160)).collect();
     let line = format!(
@@ -240,5 +252,5 @@ pub fn verdict(before: &str, after: &str, code: &str) -> Verdict {
         if newly.is_empty() { "" } else { ": " },
         shown.join(" ")
     );
-    Verdict { pass: false, line, newly_red: newly }
+    Verdict { pass: false, green, line, newly_red: newly }
 }
