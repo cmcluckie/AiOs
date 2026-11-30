@@ -18,8 +18,10 @@
 # program after the first starts with the SSE exceptions unmasked, and a program
 # that ends leaves the next its SSE registers.  One red test for each here; car
 # 3 itself is the run after.
-part       = "PART.gate@3: every program starts with the SSE exceptions masked, and keeps its own SSE registers when another ends (car 3, before rung 3 again)"
-tests      = ["gate.elf-float-shares@1", "gate.elf-xmm-shares@1"]
+# Both passed (findings 0064), and car 3 finished once on the jig and once did
+# not, on the same code.  This is rung 3 again.
+part       = "PART.gate@3: Dave Plummer's sieve, a Linux program file, beside the stopwatch on the sharing kernel (car 3, rung 3)"
+tests      = ["gate.drag-shares@1"]
 at         = "40ce2ee"
 budget_usd = 0
 max_tries  = 10

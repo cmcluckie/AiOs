@@ -1,0 +1,11 @@
+id      = "0141"
+date    = 2026-11-29
+kind    = "rules and words"
+touches = ["pool/PART.gate@3/gate.c", "agent/plans/dragshare.toml", "findings/0064.md"]
+asked   = "The 3090's change for the two SSE faults (plan-dragshare job 4, the same code as job 1; findings 0064) taken into PART.gate@3 as it wrote it; the plan set back to rung 3, car 3 itself."
+options = ["take job 4's file", "take job 1's file", "put jobs 1 and 2 together by hand"]
+default = "take job 4's file"
+chose   = "take job 4's file"
+why     = "Judged a pass on the jig, and the one file the jig ran with every sharing test and car 3 green together.  Job 1's is the same code with other comments (findings 0064 item 3)."
+by      = "KEY.chris@1"
+drafted = "Claude"

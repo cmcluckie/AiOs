@@ -991,18 +991,20 @@ struct gate_space *gate_space_new(unsigned long phys, unsigned long virt, unsign
 	s->win_lo = virt;		/* the space's window; user_ok checks it, and a switch restores it */
 	s->win_hi = virt + len;
 
-	/* initialize the new space's FXSAVE area if SSE is on */
-	if (sse_on) {
-		for (i = 0; i < FXSAVE_SIZE; i++)
-			s->fxsave[i] = 0;
-		/* x87 CW 0x037F: extended precision, every exception masked, as Linux gives */
-		*(unsigned short *)s->fxsave = 0x037f;
-		/* bit 15 of FPU status word (offset 2): XSAVE format, required when AVX is on */
-		if (avx_on)
-			*(unsigned short *)(s->fxsave + 2) = 0x8000;
-		/* MXCSR at offset 24: 0x1f80, all SSE exceptions masked */
-		*(unsigned int *)(s->fxsave + 24) = 0x1f80;
-	}
+	/* initialize the new space's FXSAVE area always: gate_space_new runs before
+	 * gate_start/sse_init sets sse_on=1, so guarding with sse_on would leave it as
+	 * fill memory (0xABABABAB), and the next program would resume on it with those
+	 * values in xmm0 to xmm7, not its own (findings 0063).  avx_on is set earlier in
+	 * sse_init than sse_on, so its sub-guard is already settled. */
+	for (i = 0; i < FXSAVE_SIZE; i++)
+		s->fxsave[i] = 0;
+	/* x87 CW 0x037F: extended precision, every exception masked, as Linux gives */
+	*(unsigned short *)s->fxsave = 0x037f;
+	/* bit 15 of FPU status word (offset 2): XSAVE format, required when AVX is on */
+	if (avx_on)
+		*(unsigned short *)(s->fxsave + 2) = 0x8000;
+	/* MXCSR at offset 24: 0x1f80, all SSE exceptions masked */
+	*(unsigned int *)(s->fxsave + 24) = 0x1f80;
 
 	/* A Linux program file: place its pieces where the file says, lay out its
 	 * starting stack, and start at its entry, as gate_exec does for a lone one. */
@@ -1161,6 +1163,12 @@ void __attribute__((noreturn)) gate_switch_next(struct gate_space *s)
 		hole[j][0] = s->hole[j][0], hole[j][1] = s->hole[j][1];
 	cur = s;
 	tss[1] = (unsigned int)s->kstack_top;
+	/* A program that ends (share_exit) resumes the next straight through here: the
+	 * irq and fault paths instead return a frame from gate_trap, where the next
+	 * space's SSE state is already restored (findings 0063).  Do the same on this
+	 * path, so the next finds its own xmm0 to xmm7, not the one that just ended. */
+	if (sse_on)
+		__asm__ volatile("fxrstor %0" : : "m"(s->fxsave));
 	gate_resume_frame(s->cr3, s->frame);
 }
 
