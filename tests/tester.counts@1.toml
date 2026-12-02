@@ -1,0 +1,10 @@
+code       = "TST.tester.counts@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.tester.1@1"
+red_when   = "on a toy repo whose jig/test answers for a test that catches the breakage, one that cannot, one skipped, one that prints no line, one whose copy does not build and one that fails beside another's PASS, jig/mutate calls the skipped one or the one with no line KILLED, does not call them SKIPPED and NOT-RUN, misses the one that failed beside a PASS, miscounts, ends green with a test not run, or ends red for a skipped one alone"
+timeout_ms = 60000
+isolates   = "TOOL.tester@1"
+runner     = "jig/test cmd sh tests/programs/mutate.sh"
+mutations  = 4

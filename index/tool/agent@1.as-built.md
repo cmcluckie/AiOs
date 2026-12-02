@@ -106,3 +106,24 @@ transport 131, money 84, prompts 59, lib 7), the program 2775 (build 619, direct
 538, lift 525, judge 244, plan 212, main 204, look 148, record 130, note 90,
 stuck 58, util 7).  Built
 with warnings as errors; `sh agent/make` in WSL builds out/agent/agent.
+
+## The breaker (added 2026-11-30, findings 0077)
+`agent break JOB` is a builder pointed the other way (agent/mechanic/src/brk.rs,
+prompts/breaker@1.txt).  The job names one part and one test of it.  The
+program copies the repo at the job's commit twice, runs that one test on the
+jig, and refuses the job before any call unless the test's own line is PASS.
+The breaker has three tools: look and edit_file, as a builder's, and
+submit_break (a reason, and optionally whole files).  A break is refused and
+not run when it has no reason, names a file that is not already in the part's
+folder under pool/ or lifted/, changes nothing, or changes more than max_lines
+lines (2), counted per file as the more of the lines taken out and put in; the
+copy is then put back as the commit has it.  Otherwise the changed files go to
+the jig over the commit and that one test is run.  The test's own line gives
+the verdict: FAIL is caught and PASS is survived, either ending the job; a FAIL
+that says the copy does not build is not a break, is counted, and goes back to
+the breaker.  The run's folder keeps break.diff, suite.txt, the transcript and
+run.toml (result caught, survived or none; said, the test's line; breaker_said,
+the breaker's reason; calls, breaks_run, refused, no_builds, lines).  It is
+recorded with jig/runs as item break-TEST.  Exit 0 a verdict, 1 none, 2 cannot
+run here.  Gear 1 only.  It touches nothing but its own folder under out/ and,
+through ssh, a temporary directory on the jig.

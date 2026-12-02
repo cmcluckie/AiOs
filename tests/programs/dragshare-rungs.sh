@@ -81,7 +81,7 @@ clock) def=SHAPE; want="clock shape ok" ;;
 float) def=FLOAT; want="float ok 8064" ;; xmm) def="XMM -DPAT=0x80 -DSPIN=200"; want="xmm kept" ;; stopped) def=TOUCH; want= ;;
 *) fail "no mode '$mode': hello, heap, two, float, xmm, clock or stopped" ;;
 esac
-sh jig/aios build dragshare > "$t/build" 2>&1 || fail "the dragshare flavor does not build: $(tail -1 "$t/build")"
+sh jig/aios build dragshare > "$t/build" 2>&1 || fail "the dragshare flavor does not build: $(grep -m1 'error' "$t/build" || tail -1 "$t/build")"
 # shellcheck disable=SC2086
 gcc -m32 -march=i486 -O2 -static -nostdlib -no-pie -fno-pie -fno-stack-protector -ffreestanding -Wl,--build-id=none -D$def -o "$t/probe" tests/programs/dragcalls.c || fail "the probe does not build"
 first=

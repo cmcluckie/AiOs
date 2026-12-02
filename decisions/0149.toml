@@ -1,0 +1,11 @@
+id      = "0149"
+date    = 2026-11-30
+kind    = "tests"
+touches = ["tests/agent.break@1.toml", "tests/programs/agent.sh", "tests/fixtures/agent/break/b41.json", "tests/fixtures/agent/break/big.json", "tests/fixtures/agent/break/nowhy.json", "tests/fixtures/agent/break/outside.json", "tests/fixtures/agent/break/same.json", "tests/fixtures/agent/break/syntax.json", "tests/fixtures/agent/break/weak.json", "specs/agent.17@1.toml", "findings/0076.md"]
+asked   = "The breaker's rules as a spec and a red test before any of it is built (SPEC.agent.17@1, TST.agent.break@1; findings 0076): one part, one green test, at most two lines, the program's verdict."
+options = ["two lines at most", "one line only", "no limit, and let the verdict sort it"]
+default = "two lines at most"
+chose   = "two lines at most"
+why     = "Chris, 2026-11-30, by voice: a short leash, \"a line or two\"; and by text, \"Let's start with 2\"."
+by      = "KEY.chris@1"
+drafted = "Claude"

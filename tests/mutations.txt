@@ -438,3 +438,19 @@ agent.lift@1 | red | agent/mechanic/src/lift.rs | s/    for t in it.suite.split_
 agent.lift@1 | red | agent/mechanic/src/lift.rs | s/    if !j.start.is_empty() {/    if !j.start.is_empty() \&\& false {/ | a lifter given the last lifter's run starts from nothing, as every timer lifter did
 agent.lift@1 | red | agent/mechanic/src/direct.rs | s/                if prev.join("lift").is_dir() {/                if prev.join("lift").is_dir() \&\& false {/ | the director never passes the last lifter's file on, and what one lifter learned is lost to the next
 agent.lift@1 | red | agent/mechanic/src/lift.rs | s/        for w in runner.split_whitespace().filter(|w| plain(w, "_-") \&\& !w.is_empty()) {/        for w in runner.split_whitespace().take(0) {/ | a lifter is never told what is true of the machine its test boots, as the timer's 3090 never knew the jig's 8254 was slow to read
+tester.counts@1 | red | jig/mutate | s/^\tFAIL)$/\tFAIL|SKIP)/ | a breakage of a test that was skipped is counted with the failures (findings 0075)
+tester.counts@1 | red | jig/mutate | s/{ print \$1; exit }/{ print "FAIL"; exit }/ | every breakage whose test printed a line is called caught
+tester.counts@1 | red | jig/mutate | s/ \&\& \[ \$notrun -eq 0 \]// | a run where a test never ran ends green
+tester.counts@1 | red | jig/mutate | s/\$2 == c \&\& //  | the verdict is read from the first line of any test, not the test's own
+agent.break@1 | red | agent/mechanic/src/brk.rs | s/if lines > self.j.max_lines {/if false \&\& lines > self.j.max_lines {/ | a break of any size is run: the leash has no length
+agent.break@1 | red | agent/mechanic/src/brk.rs | s/"FAIL" => "caught",/"FAIL" => "survived",/ | a break the test caught is recorded as one it missed
+agent.break@1 | red | agent/mechanic/src/brk.rs | s/"PASS" => "survived",/"PASS" => "caught",/ | a break the test missed is recorded as caught
+agent.break@1 | red | agent/mechanic/src/brk.rs | s/let inside = p.starts_with(\&self.home) \&\& /let inside = / | the breaker may change the test it is breaking for
+agent.break@1 | red | agent/mechanic/src/brk.rs | s/^        if why.is_empty() {$/        if false \&\& why.is_empty() {/ | a break with no reason is run
+agent.break@1 | red | agent/mechanic/src/brk.rs | s/own.iter().find(|l| l.trim_start().starts_with("PASS  ")).filter(|_| !own.iter().any(|l| l.trim_start().starts_with("FAIL  ")))/own.first()/ | a test that is red already is handed to the breaker
+agent.break@1 | red | agent/mechanic/src/brk.rs | s/if word == "FAIL" \&\& (line.contains("does not build")/if false \&\& word == "FAIL" \&\& (line.contains("does not build")/ | a copy that does not build counts as a break the test caught
+agent.break@1 | red | agent/mechanic/src/brk.rs | s/self.jig.run(\&self.j.at, \&self.j.test, Some(\&fixed))/self.jig.run(\&self.j.at, "", Some(\&fixed))/ | the whole suite is run for each break
+agent.break@1 | red | agent/mechanic/src/brk.rs | s/if lines == 0 {/if false \&\& lines == 0 {/ | a break that changes nothing is run, and survives
+agent.break@1 | red | agent/mechanic/src/brk.rs | s/self.breaker_said = why;/self.breaker_said = why.clone(); self.said = why;/ | the breaker's own words stand where the test's line should
+tester.patch@1 | red | jig/mutate | s/case "\$pf" in tests\/breaks\/\*) ;; \*)/case "$pf" in *) ;; nothing)/ | a diff from anywhere in the repo is put on the copy
+tester.patch@1 | red | jig/mutate | s/git apply -p1 "\$repo\/\$pf"/true "$repo\/$pf"/ | a saved diff is never put on the copy

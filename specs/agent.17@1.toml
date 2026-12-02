@@ -1,0 +1,7 @@
+code       = "SPEC.agent.17@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+component  = "TOOL.agent@1"
+clause     = "A breaker is given one part and one test of it that is green on the jig, with the clause the test checks and the line it printed; a test that is not green is refused before any call.  It may look at its copy and hand in a break with a reason: files of that one part only, at most two lines changed, and something changed.  A break outside those is refused and not run.  The program runs that one test on the jig with the break and says what happened, from the test's own line: FAIL is caught, PASS is survived, a copy that does not build is not a break and is sent back.  The run keeps the break as a diff, what the test said, and the breaker's reason as the breaker's words; nothing the model says is the verdict, and the repo itself is not changed (findings 0076)."
+author     = "KEY.chris"

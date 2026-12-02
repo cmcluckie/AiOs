@@ -7,6 +7,11 @@
 #   sh jig/mutate             every mutation
 #   sh jig/mutate calc        only mutations of tests whose name starts with calc
 #
+# A line's fourth field is a sed expression, or the words "patch FILE": a saved
+# diff under tests/breaks/, as a breaker hands one in (findings 0077), put on
+# the copy with git apply (git is on the jig already; patch is not asked for).
+# Its third field is the file the diff changes.
+#
 # KILLED   the test went red, as it should
 # SURVIVED the test stayed green: either the test is decoration, or (expect
 #          "survives") a gap we know about and have written down
@@ -14,6 +19,12 @@
 # A full run writes the same lines to tests/mutations-results.txt.
 # NO-BUILD the broken copy does not compile, so the test went red for the wrong
 #          reason and proves nothing; the mutation has to be rewritten
+# SKIPPED  the test cannot run on this host (jig/test said SKIP), so the breakage
+#          was not tried: it proves nothing here, and is never counted as caught
+#          (findings 0075; until then a skipped test's breakages read KILLED)
+# NOT-RUN  jig/test printed no line for the test at all: the list names a test
+#          that is not there, or the runner died
+# The verdict is read from the test's own line, never from the absence of a PASS.
 set -u
 repo=$(cd "$(dirname "$0")/.." && pwd); cd "$repo"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -30,7 +41,15 @@ while IFS="$tab" read -r t expect file expr what; do
 	rm -rf "$tmp/copy"; mkdir "$tmp/copy"
 	tar --exclude=./out --exclude=./.git -cf - . | tar -xf - -C "$tmp/copy"
 	cp "$file" "$tmp/orig"
-	sed -i "$expr" "$tmp/copy/$file"
+	case "$expr" in
+	"patch "*)
+		pf=${expr#patch }
+		case "$pf" in *..*) pf=/ ;; esac
+		case "$pf" in tests/breaks/*) ;; *) printf '%s\n' "NO-OP     $t  $what  (a patch is a file under tests/breaks/)"; continue ;; esac
+		[ -f "$pf" ] && (cd "$tmp/copy" && git apply -p1 "$repo/$pf" > /dev/null 2>&1) ||
+			{ printf '%s\n' "NO-OP     $t  $what  (the patch does not apply: the mutation list is out of date)"; continue; } ;;
+	*)	sed -i "$expr" "$tmp/copy/$file" ;;
+	esac
 	if cmp -s "$tmp/orig" "$tmp/copy/$file"; then
 		printf '%s\n' "NO-OP     $t  $what"; noop=$((noop + 1)); continue
 	fi
@@ -39,18 +58,26 @@ while IFS="$tab" read -r t expect file expr what; do
 			printf '%s\n' "NO-BUILD  $t  $what"; nobuild=$((nobuild + 1)); continue
 		fi
 	fi
-	if grep -q '^PASS' "$tmp/out"; then
+	said=$(awk -v c="TST.$t" '$2 == c && ($1 == "PASS" || $1 == "FAIL" || $1 == "SKIP") { print $1; exit }' "$tmp/out")
+	case "$said" in
+	PASS)
 		if [ "$expect" = survives ]; then printf '%s\n' "SURVIVED  $t  $what  (known, written down)"; known=$((known + 1))
-		else printf '%s\n' "SURVIVED  $t  $what  <-- this test is decoration"; survived=$((survived + 1)); fi
-	else
+		else printf '%s\n' "SURVIVED  $t  $what  <-- this test is decoration"; survived=$((survived + 1)); fi ;;
+	FAIL)
 		printf '%s\n' "KILLED    $t  $what"; killed=$((killed + 1))
-		[ "$expect" = survives ] && echo "          (expected to survive; the mutation list is out of date)"
-	fi
+		[ "$expect" = survives ] && echo "          (expected to survive; the mutation list is out of date)" ;;
+	SKIP)
+		printf '%s\n' "SKIPPED   $t  $what  (the test cannot run here: not tried)" ;;
+	*)
+		printf '%s\n' "NOT-RUN   $t  $what  (jig/test printed no line for TST.$t)" ;;
+	esac
 done < "$tmp/list" | tee -a "$log"
 # the loop ran in a subshell (the pipe): recount from the log
 killed=$(grep -c '^KILLED' "$log"); known=$(grep -c '^SURVIVED.*(known' "$log")
 survived=$(grep -c '^SURVIVED.*decoration' "$log"); noop=$(grep -c '^NO-OP' "$log"); nobuild=$(grep -c '^NO-BUILD' "$log")
-echo "# $killed killed, $survived survived unexpectedly, $known known survivors, $noop no-ops, $nobuild no-builds"
-echo "# $killed killed, $survived survived unexpectedly, $known known survivors, $noop no-ops, $nobuild no-builds" >> "$log"
+skipped=$(grep -c '^SKIPPED' "$log"); notrun=$(grep -c '^NOT-RUN' "$log")
+sum="# $killed killed, $survived survived unexpectedly, $known known survivors, $noop no-ops, $nobuild no-builds, $skipped skipped (not tried here), $notrun not run"
+echo "$sum"
+echo "$sum" >> "$log"
 [ -z "${1:-}" ] && cp "$log" tests/mutations-results.txt
-[ $survived -eq 0 ] && [ $noop -eq 0 ] && [ $nobuild -eq 0 ]
+[ $survived -eq 0 ] && [ $noop -eq 0 ] && [ $nobuild -eq 0 ] && [ $notrun -eq 0 ]

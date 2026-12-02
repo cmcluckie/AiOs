@@ -1,0 +1,10 @@
+code       = "TST.tester.patch@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.tester.2@1"
+red_when   = "on a toy repo, jig/mutate does not call a saved diff the test caught KILLED and the same diff on a blind test SURVIVED; applies a diff from outside tests/breaks/ or one reached with ..; does not call a diff that no longer applies or is not there a NO-OP that says so; miscounts; or changes the repo itself"
+timeout_ms = 60000
+isolates   = "TOOL.tester@1"
+runner     = "jig/test cmd sh tests/programs/mutate.sh patch"
+mutations  = 2

@@ -1,0 +1,11 @@
+id      = "0148"
+date    = 2026-11-30
+kind    = "rules and words"
+touches = ["jig/mutate", "tests/tester.counts@1.toml", "tests/programs/mutate.sh", "tests/mutations.txt", "specs/tester.1@1.toml", "index/tool/tester@1.toml", "index/tool/tester@1.as-built.md", "findings/0075.md"]
+asked   = "jig/mutate counts a breakage as caught only when the test ran and failed; a skipped test is SKIPPED and one with no line NOT-RUN (SPEC.tester.1@1, TST.tester.counts@1, four mutations; findings 0075).  The tester gets a catalogue entry, TOOL.tester@1."
+options = ["skipped is its own count and does not fail the run", "skipped fails the run", "leave it and keep saying so in each addendum"]
+default = "skipped is its own count and does not fail the run"
+chose   = "skipped is its own count and does not fail the run"
+why     = "Chris, 2026-11-30: go, as step 1 of the tester series.  jig/test treats a skip the same way: said, counted, not a failure.  A run on a host without Rust would otherwise never be green."
+by      = "KEY.chris@1"
+drafted = "Claude"

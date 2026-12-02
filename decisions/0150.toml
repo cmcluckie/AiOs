@@ -1,0 +1,11 @@
+id      = "0150"
+date    = 2026-11-30
+kind    = "rules and words"
+touches = ["jig/mutate", "jig/runs", "agent/mechanic/src/brk.rs", "agent/mechanic/src/main.rs", "prompts/breaker@1.txt", "tests/agent.break@1.toml", "tests/programs/agent.sh", "tests/tester.patch@1.toml", "tests/programs/mutate.sh", "tests/programs/dragshare-rungs.sh", "tests/mutations.txt", "specs/tester.2@1.toml", "index/tool/agent@1.as-built.md", "index/tool/tester@1.as-built.md", "findings/0077.md"]
+asked   = "The breaker built to its rules (agent break, breaker@1; TST.agent.break@1 green, ten mutations); jig/mutate takes a saved diff under tests/breaks/ (SPEC.tester.2@1, TST.tester.patch@1, two mutations); jig/runs takes caught and survived (findings 0077)."
+options = ["a saved diff put on with git apply", "with patch, and a row for it in the tool table", "a sed expression made from the diff"]
+default = "a saved diff put on with git apply"
+chose   = "a saved diff put on with git apply"
+why     = "Chris, 2026-11-30: \"I'm good with all those.  I think we should just go ahead.\"  git is on the jig already, so nothing is installed."
+by      = "KEY.chris@1"
+drafted = "Claude"

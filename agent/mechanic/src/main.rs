@@ -24,6 +24,7 @@
 //!
 //! Exit 0 done, 1 failed or not a pass, 2 asked wrongly or cannot run here.
 
+mod brk;
 mod build;
 mod direct;
 mod friend;
@@ -195,11 +196,12 @@ fn main() {
         Some("plan") => cmd_plan(rest),
         Some("chat") => cmd_chat(rest),
         Some("build") if rest.len() == 1 => build::run(&rest[0]),
+        Some("break") if rest.len() == 1 => brk::run(&rest[0]),
         Some("direct") if rest.len() == 1 => direct::run(&rest[0]),
         Some("count") => cmd_count(rest),
         Some("estimate") => cmd_estimate(rest),
         _ => {
-            eprintln!("agent: needs a command: note, plan, chat, build, direct, count or estimate");
+            eprintln!("agent: needs a command: note, plan, chat, build, break, direct, count or estimate");
             2
         }
     };

@@ -20,6 +20,7 @@
 #   sh tests/programs/agent.sh carry   TST.agent.carry@1: a builder starts from the last change that built
 #   sh tests/programs/agent.sh redo    TST.agent.redo@1: a test that has passed is not given again
 #   sh tests/programs/agent.sh torn    TST.agent.torn@1: a fix and another test that disagree go to strategic
+#   sh tests/programs/agent.sh break   TST.agent.break@1: the breaker, one line or two against one green test
 #
 # Exit 0 green, 1 red, 2 where there is no cargo: the agent is built and tested in
 # WSL beside Ollama, and the jig has no Rust toolchain (design.md's tool table).
@@ -58,6 +59,7 @@ toy() {
 	printf 'a run of an earlier try\n' > "$a/runs/old.txt"
 	cat > "$a/jig/test" <<'TOY'
 #!/bin/sh
+echo "$*" >> "$HOME/asked.txt"
 f=pool/PART.toy@1/toy.c; p=0; n=0
 if grep -q syntax $f; then echo "toy.c:1: error: 'syntax' undeclared"; echo "FAIL  TST.toy.answer@1  0s  the toy flavor does not build: toy.c:1: error"; n=$((n+1))
 elif grep -q 'answer = 42' $f; then echo "PASS  TST.toy.answer@1  0s  42"; p=$((p+1)); else echo "toy: read $f, $(grep -c answer $f) answer line"; echo "FAIL  TST.toy.answer@1  0s  the answer is $(sed 's/[^0-9]//g' $f), not 42"; n=$((n+1)); fi
@@ -442,6 +444,78 @@ torn)
 	[ $rc -eq 0 ] && [ "$(rt ended)" = '"pass"' ] && [ -f "$t/reset/sent-6.json" ] || fail "four such hand-ins, never three in a row, stopped the builder: exit $rc, $(rt ended)"
 	said=$(sh "$0" torn-direct 2>&1 | tail -1); [ "$said" = "the part stops with the program's question" ] || fail "the director's half: $said"
 	echo "a builder whose test is green while the same other test is red three hand-ins running is stopped, and strategic asked with the test's line before and after; two in a row, or three not in a row, go on; the part stops with the program's question and no second builder"
+	;;
+break)
+	# the breaker (findings 0076): a builder pointed the other way.  Given one part and
+	# one green test, it changes a line or two so the test should go red, and the
+	# program, never the model, says what happened: caught, survived, or not a break
+	toy
+	rm -f "$h/asked.txt"
+	printf 'int answer = 42;\n' > "$a/pool/PART.toy@1/toy.c"
+	for x in other old; do printf 'code       = "TST.toy.%s@1"\nbinds      = "SPEC.toy.1@1"\n' $x > "$a/tests/toy.$x@1.toml"; done
+	(cd "$a" && git add -A && git -c user.name=t -c user.email=t@t commit -qm green) || fail "could not make the toy green"
+	at=$(git -C "$a" rev-parse --short=9 HEAD)
+	printf 'You are a breaker for the toy.\n' > "$a/prompts/breaker@1.txt"
+	brk() {	# brk CASE TEST [EXTRA-LINE [TRY]]: the breaker on one green test of PART.toy@1
+		printf 'job = "toy"\ntest = "%s"\npart = "PART.toy@1"\nat = "%s"\ntry = %s\nprompt = "breaker@1"\nmodel = "qwen3.8:27b"\nnum_ctx = 2048\nroom_share = 50\n%s\n' "$2" "$at" "${4:-1}" "${3:-}" > "$t/$1.toml"
+		(cd "$a" && AGENT_FAKE="$t/$1" AGENT_SSH="sh $t/ssh" AGENT_JIG=toy@jig AGENT_OUT="$t/out" AGENT_QUIET=1 \
+			AGENT_RUNS="sh $here/jig/runs" RUNS="$t/runs" PRICES="$here/jig/prices.toml" AGENT_SITTING=20261130T120000Z \
+			"$t/agent" break "$t/$1.toml" > "$t/$1.out" 2> "$t/$1.err"); rc=$?
+		o="$t/out/toy-try${4:-1}"
+	}
+	said() { jq -r "[.messages[] | select(.role == \"tool\")][$2].content" "$t/$1/sent-$3.json"; }
+	# caught: a look, then one line changed; the test given goes red on the jig
+	mkdir "$t/caught"; cp "$fx/build/2.json" "$t/caught/1.json"; cp "$fx/build/3.json" "$t/caught/2.json"; cp "$fx/break/b41.json" "$t/caught/3.json"
+	brk caught toy.answer@1
+	[ $rc -eq 0 ] && [ "$(rt result)" = '"caught"' ] && [ "$(rt ended)" = '"caught"' ] ||
+		fail "a one-line break the test went red on is not recorded as caught: exit $rc, $(grep -E '^(result|ended)' "$o/run.toml" 2> /dev/null | tr '\n' ' ')$(head -2 "$t/caught.err" | tr '\n' ' ')"
+	[ "$(jq -r '.messages[0].content' "$t/caught/sent-1.json")" = "You are a breaker for the toy." ] || fail "the system prompt is not the library's breaker@1"
+	jq -r '.messages[1].content' "$t/caught/sent-1.json" > "$t/first"
+	grep -q 'TST.toy.answer@1' "$t/first" && grep -q 'PART.toy@1' "$t/first" && grep -q 'The answer is "42", not 41.' "$t/first" && grep -q '^PASS  TST.toy.answer@1  0s  42$' "$t/first" ||
+		fail "the first message does not hold the test, the part, the clause and the green line the test printed: $(head -c 300 "$t/first" | tr '\n' ' ')"
+	[ "$(rt lines)" = 1 ] && [ "$(rt test)" = '"toy.answer@1"' ] && [ "$(rt part)" = '"PART.toy@1"' ] || fail "the run does not say the test, the part and the one line changed: $(grep -E '^(lines|test|part)' "$o/run.toml" | tr '\n' ' ')"
+	grep -q '^-int answer = 42;$' "$o/break.diff" && grep -q '^+int answer = 41;$' "$o/break.diff" || fail "the break is not kept as a diff: $(head -8 "$o/break.diff" 2> /dev/null | tr '\n' ' ')"
+	rt said | grep -q 'FAIL  TST.toy.answer@1  0s  the answer is 41, not 42' || fail "the run does not keep what the test said of the break: $(rt said)"
+	grep -q '^toy.answer@1$' "$h/asked.txt" && ! grep -qx '' "$h/asked.txt" || fail "the jig was asked for more than the one test: $(tr '\n' '|' < "$h/asked.txt")"
+	printf 'int answer = 42;\n' | cmp -s - "$a/pool/PART.toy@1/toy.c" || fail "the breaker changed the repo itself, not its copy"
+	ls "$t"/runs/*/run.toml > /dev/null 2>&1 && grep -lx 'result        = "caught"' "$t"/runs/*/run.toml > /dev/null || fail "the run is not recorded in runs/ as caught"
+	# survived: the same break, given to a test that does not look at the answer
+	mkdir "$t/survived"; cp "$fx/break/weak.json" "$t/survived/1.json"
+	brk survived toy.other@1 '' 2
+	[ $rc -eq 0 ] && [ "$(rt result)" = '"survived"' ] && [ "$(rt ended)" = '"survived"' ] || fail "a break the test stayed green on is not recorded as survived: exit $rc, $(rt result)"
+	rt said | grep -q 'PASS  TST.toy.other@1  0s  fine' || fail "a survivor's run does not keep the green line: $(rt said)"
+	# the verdict is the program's: the model's own words are kept as its words and nowhere else
+	[ "$(rt breaker_said)" = '"this test is weak and will stay green"' ] || fail "the breaker's reason is not kept as the breaker's: $(rt breaker_said)"
+	grep -v '^breaker_said' "$o/run.toml" | grep -qi 'weak' && fail "the model's opinion of the test is in the record outside its own words"
+	mkdir "$t/sure"; cp "$fx/break/weak.json" "$t/sure/1.json"
+	brk sure toy.answer@1 '' 3
+	[ "$(rt result)" = '"caught"' ] || fail "a break the model said would survive, and the test caught, is recorded as $(rt result): the verdict was the model's"
+	# a test that is not green cannot be broken: refused before any call, nothing recorded
+	mkdir "$t/red"; cp "$fx/break/b41.json" "$t/red/1.json"
+	brk red toy.old@1 '' 4
+	[ $rc -eq 2 ] && [ ! -f "$t/red/sent-1.json" ] && grep -q 'TST.toy.old@1 is not green' "$t/red.err" && [ ! -f "$o/run.toml" ] ||
+		fail "a test that was red before was handed to the breaker: exit $rc, $(head -1 "$t/red.err")"
+	# the leash: no reason, three lines, a file outside the part, nothing changed: each
+	# refused, not run on the jig, and said so; then the one-line break is caught
+	: > "$h/asked.txt"
+	mkdir "$t/leash"; n=0; for f in nowhy big outside same b41; do n=$((n+1)); cp "$fx/break/$f.json" "$t/leash/$n.json"; done
+	brk leash toy.answer@1 '' 5
+	said leash 0 2 | grep -q '^refused: say why' || fail "a break with no reason was run: $(said leash 0 2 | head -1)"
+	said leash 1 3 | grep -q '^refused: 3 lines changed; a break is at most 2' || fail "a break of three lines was not refused: $(said leash 1 3 | head -1)"
+	said leash 2 4 | grep -q '^refused: only files of PART.toy@1' || fail "a change to the test itself was not refused: $(said leash 2 4 | head -1)"
+	said leash 3 5 | grep -q '^refused: nothing changed' || fail "a break that changes nothing was not refused: $(said leash 3 5 | head -1)"
+	[ "$(rt result)" = '"caught"' ] && [ "$(rt refused)" = 4 ] && [ "$(rt calls)" = 5 ] || fail "four refusals and then a caught break are recorded as: $(grep -E '^(result|refused|calls)' "$o/run.toml" | tr '\n' ' ')"
+	[ "$(grep -c . "$h/asked.txt")" -eq 2 ] || fail "a refused break was run on the jig: the jig ran $(grep -c . "$h/asked.txt") times, not once before and once for the break"
+	# a break that does not build is not a break: said so, counted, and the breaker goes on
+	mkdir "$t/nobuild"; cp "$fx/break/syntax.json" "$t/nobuild/1.json"; cp "$fx/break/b41.json" "$t/nobuild/2.json"
+	brk nobuild toy.answer@1 '' 6
+	said nobuild 0 2 | grep -q 'does not build' && said nobuild 0 2 | grep -q 'not a break' || fail "a break that does not build was not sent back as not a break: $(said nobuild 0 2 | head -2 | tr '\n' ' ')"
+	[ "$(rt result)" = '"caught"' ] && [ "$(rt no_builds)" = 1 ] || fail "one break that did not build, then one caught, are recorded as: $(grep -E '^(result|no_builds)' "$o/run.toml" | tr '\n' ' ')"
+	# out of calls with nothing judged: no verdict, and no word about the test
+	mkdir "$t/none"; cp "$fx/break/syntax.json" "$t/none/1.json"; cp "$fx/break/syntax.json" "$t/none/2.json"
+	brk none toy.answer@1 'max_turns = 2' 7
+	[ $rc -eq 1 ] && [ "$(rt result)" = '"none"' ] && [ "$(rt ended)" = '"turns"' ] && [ ! -f "$o/break.diff" ] || fail "a breaker that ran out of calls with no break that built is recorded as: exit $rc, $(grep -E '^(result|ended)' "$o/run.toml" | tr '\n' ' ')"
+	echo "a breaker: one green test of one part, its clause and green line shown; a one-line break caught, kept as a diff with what the test said, only that test run on the jig, the repo untouched; the same break on a blind test survived; the verdict the program's whatever the model said; a red test refused before any call; no reason, three lines, a file outside the part, nothing changed each refused and not run; a break that does not build sent back; out of calls is no verdict"
 	;;
 carry)
 	# a fix builder starts from the change of the builder before it, when that change
