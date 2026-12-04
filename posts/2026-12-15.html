@@ -1,0 +1,151 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>The Evolution of Quality Control, 1 of 3: Two got past</title>
+<style>
+body{max-width:760px;margin:32px auto;padding:0 16px;font-family:Georgia,serif;font-size:18px;line-height:1.6;color:#222;background:#fff}
+section{border:1px solid #ddd;border-radius:10px;padding:0 20px 12px;margin:0 0 28px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:0 -20px 12px;padding:8px 20px;background:#f4f3ef;border-bottom:1px solid #ddd;border-radius:10px 10px 0 0;font:600 14px system-ui,sans-serif;color:#555;user-select:none}
+button{font:600 14px system-ui,sans-serif;padding:6px 16px;border-radius:16px;border:1px solid #0a66c2;background:#0a66c2;color:#fff;cursor:pointer}
+button.done{background:#fff;color:#0a66c2}
+.text{white-space:pre-wrap;font-family:system-ui,sans-serif;font-size:15px}
+.img{font:14px system-ui,sans-serif;color:#555}
+</style></head><body>
+<section id="post">
+<div class="bar"><span>1. Post</span><button onclick="copyText('post-body',this)">Copy</button></div>
+<div id="post-body" class="text">
+AiOs, part 25 (Kernel code: 1102 lines). "A test isn't trusted until something has tried to get past it."...
+
+I spent years as a consultant trying to convince people that new software isn't going to take away their jobs.  It's going to allow them to do better.  AI is no different.  What changes is where the work goes, and I think a lot of it goes to quality control.
+
+So I gave the RTX 3090 under my desk a new job.  Break things.  It gets one passing test and may change two lines of the code that test is guarding.  Then a program, not the AI, checks whether the test noticed.
+
+Five tests from the last part.  Three caught it.  My favourite: the 3090 deleted the exact two lines it wrote last week, and the test that made it write them said no.
+
+Two didn't.  One test printed "one line" while two lines sat on the screen.  Both misses were the same thing.  The rule was written down right, and the check Claude wrote did less than the rule said.  A local model walked through each one in under three minutes.
+
+The tests got fixed first.  The code hasn't changed by a line.
+
+If the test comes after the fix, it only ever agrees with you.
+
+The two that got past: https://github.com/cmcluckie/aios/blob/main/findings/0078.md
+The tests put right, in one commit: https://github.com/cmcluckie/aios/commit/c29ecfe
+The whole repo: https://github.com/cmcluckie/aios
+
+#AiOs
+</div>
+</section>
+<section id="title">
+<div class="bar"><span>2. Title</span><button onclick="copyText('title-body',this)">Copy</button></div>
+<div id="title-body"><h1>The Evolution of Quality Control, 1 of 3: Two got past</h1></div>
+</section>
+<section id="article">
+<div class="bar"><span>3. Article</span><button onclick="copyRich('article-body',this)">Copy</button></div>
+<div id="article-body">
+<p><em>The story behind AiOs, part 25.</em></p>
+<p>I spent years as a consultant trying to convince people that new software isn't going to take away their jobs.  It's going to allow them to do better.  New things make new business.  AI is no different.  Period.</p>
+<p>What does change is the roles.  They always have.  And I think I can see where one of them is headed: quality control.  QA.  That's what these three parts are about.</p>
+<p>This week I told the graphics card under my desk to break five of my tests on purpose, and two of them let it through.  But first, a question.</p>
+<h2>What happens to COBOL?</h2>
+<p>I asked Claude a question the other day.  If nobody writes code anymore, what happens to COBOL?  There's a world of it still running, and the people who wrote it are retiring.</p>
+<p>Claude said it could read and write COBOL all night.  That part of the problem is over.</p>
+<p>Then it said the thing I haven't stopped thinking about.  It can't tell me <em>why</em> it was done that way.  Is that odd branch a bug, or a tax rule from 1987 that somebody still depends on?  The code can be translated.  A reason nobody wrote down is gone.</p>
+<p>So COBOL was never a story about a language nobody learns anymore.  It's a story about lost reasons.  And AI is making code cheap.  Which makes the reason behind the code the thing worth keeping.</p>
+<p>So who keeps it?</p>
+<h2>The bug somebody is counting on</h2>
+<p>There's a name for the other half of this, and I didn't know it until a reader told me.  One of you left a comment on an earlier part and pointed me at it.  I wouldn't have found it otherwise.  I'm not going to name them, because I haven't asked if they'd want that, but the credit is theirs.  Thank you.</p>
+<p>It's called Hyrum's law, after Hyrum Wright, a software engineer who noticed it at Google.  Roughly: get enough people using your software, and every single thing it can be seen to do, somebody is depending on.  What you promised doesn't matter.  The bug.  The typo in the error message.  The thing that's slow in a way somebody's script now waits for.</p>
+<p>Which gave me a question I couldn't shake.  How would an AI know, when it's fixing a bug, that it can't fix this one, because it quietly turned into a good thing for somebody?</p>
+<p>It can't.  Not unless somebody wrote it down.</p>
+<p>Same hole as COBOL, from the other side.  There, the reason got lost.  Here, nobody ever recorded that anyone was counting on it.</p>
+<p>Either way it's the same missing job.  Somebody has to hold the why.  Write it down, and be the one who says no when the software drifts away from it.</p>
+<h2>Test, fix, validate</h2>
+<p>So here's the contract, and what completes it is the order.</p>
+<p>The test is ready before the fix is even attempted.  Then the fix gets written.  Then it's validated against that test.</p>
+<p>Test.  Fix.  Validate.  In that order.</p>
+<p>Flip the first two and it falls apart.  A test written after the fix gets written to match the fix.  It passes.  Of course it passes.  It was built to.  A test written first can say no.</p>
+<p>That's what a test is, when you think about it like a product person.  It's a reason, written down in a form that can fail.</p>
+<h2>The breaker</h2>
+<p>Last part, four of our tests were wrong, and one sat green for three weeks on a clock that was broken.  Each one cost me an evening.  That's why this part exists.</p>
+<p>If you're new here: the 3090 is the graphics card under my desk, running an AI model that lives entirely on my own machine.  For three parts it's been the builder.  Claude writes a test that fails, the 3090 writes code until it passes.</p>
+<p>This time I pointed it the other way.  Same model, new job.  Claude and I call it the breaker.</p>
+<p>It gets one part of the system and one test that's passing.  Its job is to change the code so that the test <em>should</em> fail.  Then we see if it does.  If the test goes red, good, the test caught it.  If the test stays green on broken code, that test has a hole in it, and I'd rather find that out from a graphics card than from a customer.</p>
+<p>Now.  Would you hand an AI a job description that says "break things" and walk away?  Me neither.  So it's on a short leash, and the leash is code, not a polite request in the prompt:</p>
+<ul><li>One piece of the system, one test.  It can't touch the test, or anything outside that piece.</li><li>Two lines at most.  A bigger change is refused before it runs.</li><li>It has to say why the test should fail.  No reason, no run.</li><li>A break that doesn't compile proves nothing, so it gets sent back.</li><li>One run of the one test, on the jig, which is the machine that builds and tests AiOs.</li><li>The verdict is read off the test's own line by a program.  The model never gets to say "the test is weak."  All it can ever report is "I changed this line."</li></ul>
+<p>The model proposes.  Something that isn't a model decides.  That's the pattern for the whole project.</p>
+<h2>Five tests</h2>
+<p>I gave it five of the tests from last part that guard the gate, which is the piece of AiOs that stands between a program and everything else.  One break each.  Here's every one, because the misses are the interesting part.</p>
+<p><strong>One.  Caught.</strong>  It deleted the line that gives a program its own memory back when the processor switches to it.  The test said the second program got zero blocks of memory where it should have had 111.  It took the test twenty-one seconds to say so.</p>
+<p><strong>Two.  Got past.</strong>  When a program does something it's not allowed to, AiOs stops it and prints one line saying so.  The 3090 made the gate print a second line of its own, blaming the wrong program.  The test passed.  And what it printed was: "stopped alone, one line."  There were two lines on the screen.</p>
+<p><strong>Three.  Got past.</strong>  It changed one number in how floating-point math gets set up for a new program.  The test passed, and I'll tell you why in a minute, because Claude got the reason wrong the first time.</p>
+<p><strong>Four.  Caught.</strong>  This is my favourite.  Last part the 3090 wrote two lines to stop one program inheriting another program's math registers when it exits.  This time, as the breaker, it deleted exactly those two lines.  And the test that made it write them in the first place said no.</p>
+<p><strong>Five.  Caught.</strong>  It made the clock report nanoseconds ten times too big.  Red.  Although the test's message complained about a number that was actually fine, and the wrong one was on the next line, which nobody was reading.</p>
+<p>Three held.  Two didn't.  Every run stayed on the leash: a line or two, one run, nothing refused, two to four minutes each from start to verdict.</p>
+<h2>The rule was right.  The check was lazy.</h2>
+<p>Here's what got me.  The two tests that failed weren't missing a rule.  The rules were written down, and they were right.</p>
+<p>The rule for test two says the console shows one line.  Claude's check behind it counted lines that said "program 2 stopped" and wanted one of those.  Then it looked for anything else on the screen, but skipped every line that started the same way.  The 3090's extra line said "program 1."  It walked between the two.</p>
+<p>The rule for test three says every program starts with the right math settings, <em>whichever place it has in the line</em>.  The gate sets that up in two spots: once for the first program, once for every one after.  Same four lines, written twice.  And the test only ever ran its program second.  The 3090 broke the copy for the first program.  Nothing was looking.</p>
+<p>Claude's first explanation for that one was wrong, by the way.  It told me the test couldn't see the setting at all.  It can.  It just never looked in that seat.  It said so an hour later.</p>
+<p>So both misses are one thing.  The reason was written down correctly, and the script doing the checking did less than the reason said.  Nothing compares those two.</p>
+<p>And look at who owned what.  The why belongs to the stakeholders.  On this project that's me.  Claude drafted the wording of those rules, and I read them, decided they were right, and signed them.  The checks were Claude's.  So the why held.  The check didn't.</p>
+<p>A model on my own graphics card walked through each gap in under three minutes, with the first thing it tried.</p>
+<p>Remember what I said a test is?  A reason, written down in a form that can fail.  I had that half right.  It's two things, not one.  The reason, and the thing that checks it.  And the second one can quietly do less than the first one says, and stay green the whole time.</p>
+<p>And it wasn't only those two.  The tool that keeps score had the same disease.  It replays deliberate breakages and counts how many get caught, and it was counting a test that never ran as a catch.  A skipped test, scored as a win.  The last full run on the jig said 389 caught.  64 of those had never been tried there.  I'd known for a while and carried it as a footnote.  A footnote isn't a fix.</p>
+<p>Even one of the catches wasn't clean.  Test five went red, which is right, but it couldn't say why.  It printed the number that was fine and dropped the one that wasn't.</p>
+<h2>Fix the test first</h2>
+<p>So what do you do when something gets past?  This is the bit I'm starting to believe more than anything else in this project.  You go to the test.  Before anybody writes a line of code.</p>
+<p>That's what we did.  The check for test two now counts every one of those lines and wants exactly one.  Test three now runs its program in both seats.  Test five now says which number was wrong.  The scorekeeper only counts a catch when the test actually ran and failed.  While Claude was in there reading the rule again, it found a second setting the rule names that nothing was reading at all.  The breaker didn't find that one.  Reading the rule did.</p>
+<p>Then the five breaks got saved, exactly as the 3090 handed them in, and they run again every time the tests run.  Forever.  Before this, those five tests had never been broken on purpose by the tool that does that.  They had a zero beside them.</p>
+<p>On the jig, afterwards: all seven of the gate's tests of that kind pass clean, the five here and two the breaker hasn't had a go at yet.  And eight breaks are caught: the 3090's five, and three more of Claude's.</p>
+<p>And the gate, the code the tests are guarding?  Hasn't changed by a line.  The duplicated four lines are still sitting there.  That's the 3090's to clean up, if it gets cleaned up, and it'll start with a test.</p>
+<h2>The last thing that gets funded</h2>
+<p>Now I've earned a prediction.  Not "this is how AI development is going to go."  Nobody knows that, and anybody who says they do is selling something.  This is one way I think it could go, and I've spent two months building a small version of it to find out.</p>
+<p>In AiOs, nothing gets built by one big AI doing everything.  There are roles.  One reads the source and decides what's allowed in.  One builds.  One fixes what's broken.  One checks the rules, and that one isn't an AI at all, on purpose.  And one has the strangest job of the lot: break things, to prove we'd notice.  You just met that one.</p>
+<p>People write down what they want and how they'd know it's done.  The agents write the code.  And here's the part I'd put money on: quality control becomes more indispensable than it has ever been.  If an AI wrote the code, the test is the last thing standing between you and a wrong answer.  You just watched two of five miss.</p>
+<p>So this is the role I think evolves.  QA stops being the step at the end, the one that gets squeezed.  It becomes the keeper of the why.  Not the owner.  The stakeholders own the why, they always have.  QA is who they hand it to: the people who know what the software is for, who get that written down so it can fail, and who go back to make sure it still can.  That's the answer to the COBOL question.  That's who keeps it.</p>
+<p>In a product development life cycle, reporting is the last thing that gets funded.  Quality control is right there beside it.  Everybody knows they need both, and both end up at the bottom of the list.  This is a system where it goes first.</p>
+<h2>What I'm taking away</h2>
+<p>A test isn't trusted until something has tried to get past it.</p>
+<p>COBOL lost its reasons because nobody wrote them down anywhere that could object.  Hyrum's law is the same thing happening to software that's still alive.  A test is where you write the reason down so it can object.  And this week I learned the part after that: you have to go and check it still does.  That's the keeper's job, and this week the keepers were me, Claude and a graphics card.  We still missed two.</p>
+<p>To be straight about what five breaks can show.  They show a check needs somebody watching it.  They don't show the bigger half of that job, knowing what the software is for.  Every reason here was already written down.  That half is my prediction, not my result.</p>
+<p>I haven't put Hyrum's law itself to the test yet.  None of these five breaks was a bug somebody was counting on.  That one's still ahead of us.</p>
+<p>Five runs is five runs.  One break per test, the first one it thought of, on one part of the system.  I'm not telling you the tests are good now.  I'm telling you two of five weren't, I didn't know, and it took a graphics card an afternoon to show me.</p>
+<p>Next part, it goes after the rest.</p>
+<p>One last note.  I'm writing these a couple of weeks ahead of when you read them.  So as I write this, the drag race series, the three parts before this one, is still going out, and I'm really hoping it goes over well.  In hope of that, I'm doing another series.  Maybe that's a mistake.  I don't know.  But the comments on the last post gave me real constructive criticism, I love that, and it's making me more excited about this project.  Thank you to everybody who's commented so far.</p>
+<p>Come along!</p>
+<h2>Read along</h2>
+<ol><li><a href="https://github.com/cmcluckie/aios/blob/main/findings/0078.md">findings/0078.md</a>.  The five breaks, the two that got past, and why.  Start here.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/breaks/gate-stopped-second-line.diff">tests/breaks/gate-stopped-second-line.diff</a>.  The break that got past test two.  One line.  Read it and ask yourself if you'd have caught it.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/specs/gate.21%401.toml">specs/gate.21@1.toml</a> and <a href="https://github.com/cmcluckie/aios/blob/main/tests/gate.elf-stopped-shares%401.toml">tests/gate.elf-stopped-shares@1.toml</a>.  The rule, and what the test says turns it red.  Both right the whole time.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/programs/dragshare-rungs.sh">tests/programs/dragshare-rungs.sh</a>.  The script that does the checking.  Search for <code>stopped</code> and <code>ahead</code>: the two repairs.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/prompts/breaker%401.txt">prompts/breaker@1.txt</a>.  Everything the 3090 is told.  Six hundred words.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/agent/mechanic/src/brk.rs">agent/mechanic/src/brk.rs</a>.  The leash.  Search for <code>refused:</code> to see everything it says no to.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/findings/0075.md">findings/0075.md</a>.  The scorekeeping bug: a skipped test counted as a catch.</li></ol>
+<h2>Try this</h2>
+<p>Be the breaker.  From the repo, on a Linux machine with gcc (32-bit support) and QEMU: <code>git apply tests/breaks/gate-stopped-second-line.diff</code>, then <code>sh tests/programs/dragshare-rungs.sh stopped</code>.  About twenty seconds, and it goes red with "the console shows 2 Guru Meditation lines where one program was stopped once" and prints both.  Put it back with <code>git checkout pool</code> and run it again: "stopped alone, one line, the stopwatch went on."  Claude ran both on its own machine.  Then try a break of your own.  Two lines, in <code>pool/PART.gate@3/gate.c</code>.  If one gets past, tell me.  I want it.</p>
+<h2>As built</h2>
+<ul><li><a href="https://github.com/cmcluckie/aios/blob/main/index/tool/agent%401.as-built.md">TOOL.agent@1</a>: the agent, with the breaker added.  Hand-written.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/index/tool/tester%401.as-built.md">TOOL.tester@1</a>: the tester, which replays breakages and now takes a saved one.  Hand-written.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/index/part/gate%403.as-built.md">PART.gate@3</a>: the gate the five tests guard.  Not changed in this post, and its as-built spec is still behind from part 24.</li></ul>
+<h2>Addendum: the tests</h2>
+<p>Every test this post added or changed.  The whole suite has not been run on the jig at this post's last commit; the gate's tests below were run there on their own, at c29ecfe, under KVM, clean and then against each breakage.</p>
+<h3>PART.gate@3</h3>
+<ul><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/gate.elf-two-shares%401.toml">gate.elf-two-shares@1</a>.  Checks: SPEC.gate.20@1, two Linux programs each have their own memory.  Goes red when the second is left with the first one's count.  Passed on the jig.  1 breakage, the breaker's, caught on the day and again from the saved file.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/gate.elf-stopped-shares%401.toml">gate.elf-stopped-shares@1</a>.  Checks: SPEC.gate.21@1, the gate prints nothing of its own when a program is stopped.  Goes red when the console shows anything but the stopwatch and one line.  Its check was weaker than that and was put right.  Passed on the jig.  1 breakage, the breaker's: it got past on the day, and is caught now.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/gate.elf-float-shares%401.toml">gate.elf-float-shares@1</a>.  Checks: SPEC.gate.22@1, every program starts with Linux's math settings, whichever place it has.  Changed: the program runs first and after the stopwatch, and reads a second setting.  Goes red unless both print "float ok 8064".  Passed on the jig.  4 breakages: the breaker's, which got past on the day, and three of Claude's.  All caught now.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/gate.elf-xmm-shares%401.toml">gate.elf-xmm-shares@1</a>.  Checks: SPEC.gate.23@1, a program that ends leaves the next its own registers.  Passed on the jig.  1 breakage, the breaker's, caught.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/gate.elf-clock-shares%401.toml">gate.elf-clock-shares@1</a>.  Checks: SPEC.gate.24@1, the clock answers in Linux's layout.  Its red message now carries all three numbers.  Passed on the jig.  1 breakage, the breaker's, caught.</li></ul>
+<h3>TOOL.tester@1</h3>
+<ul><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/tester.counts%401.toml">tester.counts@1</a>.  New.  Checks: SPEC.tester.1@1, a breakage is counted as caught only when its own test ran and failed.  Goes red when a skipped or missing test is scored as a catch.  Passed in Claude's workspace; 4 deliberate breakages, caught there.  Not yet recorded by the runner on the jig.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/tester.patch%401.toml">tester.patch@1</a>.  New.  Checks: SPEC.tester.2@1, a saved break under tests/breaks/ is put on the copy, and one from anywhere else is not.  Passed in Claude's workspace; 2 deliberate breakages, caught there.  Not yet recorded by the runner on the jig.</li></ul>
+<h3>TOOL.agent@1</h3>
+<p>The agent's own tests need Rust, which the jig does not have, so they are skipped there.</p>
+<ul><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/agent.break%401.toml">agent.break@1</a>.  New.  Checks: SPEC.agent.17@1, the breaker's leash: the test green first, the line limit, the part's fence, a reason, a break that does not build sent back, one test run, the verdict from the test's own line.  Passed in Claude's workspace; 10 deliberate breakages, caught there.</li></ul>
+<h2>Code on GitHub</h2>
+<p>Every line that changed, on one page (hash when committed).</p>
+<p>The commits behind this post, in order:</p>
+<ol>
+<li><a href="https://github.com/cmcluckie/aios/commit/269c70d">Part 25: the tester series laid out; jig/mutate counts only what ran and failed; the breaker, built to its rules; findings 0075 to 0077 (decisions 0148 to 0150)</a></li><li><a href="https://github.com/cmcluckie/aios/commit/bb18b3f">Part 25: the evolution of quality control, the why as the spine, COBOL and Hyrum&#x27;s law added to the tester series</a></li><li><a href="https://github.com/cmcluckie/aios/commit/c29ecfe">Part 25: the breaker&#x27;s first five breaks, two got past; the tests put right and the breaks kept</a></li><li>The post page and its image (hash when committed)</li>
+</ol>
+<p><a href="https://github.com/cmcluckie/aios">The whole repo</a>.</p>
+</div>
+</section>
+<p class="img">Image: 2026-12-15.png, in this folder.</p>
+<script>
+function flash(b){b.textContent='Copied';b.classList.add('done');setTimeout(function(){b.textContent='Copy';b.classList.remove('done')},1500)}
+function select(id){var r=document.createRange();r.selectNodeContents(document.getElementById(id));var s=getSelection();s.removeAllRanges();s.addRange(r);return s}
+// A pasted image doesn't survive into LinkedIn, so each one is copied as a marker naming its file.
+function copyRich(id,b){var c=document.getElementById(id).cloneNode(true);c.removeAttribute('id');
+  c.querySelectorAll('img').forEach(function(i){var p=document.createElement('p');p.innerHTML='<strong>[Upload '+i.getAttribute('src')+' here]</strong>';(i.closest('p.img')||i).replaceWith(p)});
+  c.style.position='fixed';c.style.left='-9999px';document.body.appendChild(c);
+  var r=document.createRange();r.selectNodeContents(c);var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  document.execCommand('copy');s.removeAllRanges();c.remove();flash(b)}
+function copyText(id,b){var t=document.getElementById(id).innerText.trim();
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){flash(b)},function(){copyRich(id,b)})}else{copyRich(id,b)}}
+</script>
+</body></html>
