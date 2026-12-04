@@ -454,3 +454,14 @@ agent.break@1 | red | agent/mechanic/src/brk.rs | s/if lines == 0 {/if false \&\
 agent.break@1 | red | agent/mechanic/src/brk.rs | s/self.breaker_said = why;/self.breaker_said = why.clone(); self.said = why;/ | the breaker's own words stand where the test's line should
 tester.patch@1 | red | jig/mutate | s/case "\$pf" in tests\/breaks\/\*) ;; \*)/case "$pf" in *) ;; nothing)/ | a diff from anywhere in the repo is put on the copy
 tester.patch@1 | red | jig/mutate | s/git apply -p1 "\$repo\/\$pf"/true "$repo\/$pf"/ | a saved diff is never put on the copy
+# The breaker's first five, 2026-12-03 (findings 0078): each a diff the 3090 handed in against one green
+# test of part 24, kept under tests/breaks/ as it was handed in.  Three were caught on the day; the
+# stopped one and the float one got past their tests, and are caught since the tests were put right.
+gate.elf-two-shares@1 | red | pool/PART.gate@3/gate.c | patch tests/breaks/gate-two-map-lo.diff | a switch no longer puts back the next program's own low edge of mapped memory (the breaker's, caught)
+gate.elf-stopped-shares@1 | red | pool/PART.gate@3/gate.c | patch tests/breaks/gate-stopped-second-line.diff | the gate prints a Guru Meditation line of its own, naming program 1, beside the sharing part's (the breaker's; it got past the test until every such line was counted)
+gate.elf-float-shares@1 | red | pool/PART.gate@3/gate.c | patch tests/breaks/gate-float-first-mxcsr.diff | the first program in the archive starts with the SSE invalid-operation exception not masked (the breaker's; it got past the test until the probe was also packed first)
+gate.elf-float-shares@1 | red | pool/PART.gate@3/gate.c | s/^\t\*(unsigned int \*)(s->fxsave + 24) = 0x1f80;$/\t*(unsigned int *)(s->fxsave + 24) = 0x1f00;/ | the same wrong mask for every program after the first
+gate.elf-float-shares@1 | red | pool/PART.gate@3/gate.c | s/^\t\*(unsigned short \*)s->fxsave = 0x037f;\t\t/\t*(unsigned short *)s->fxsave = 0x027f;\t\t/ | the first program starts with the x87 control word at double precision, not Linux's
+gate.elf-float-shares@1 | red | pool/PART.gate@3/gate.c | s/^\t\*(unsigned short \*)s->fxsave = 0x037f;$/\t*(unsigned short *)s->fxsave = 0x027f;/ | the same wrong control word for every program after the first
+gate.elf-xmm-shares@1 | red | pool/PART.gate@3/gate.c | patch tests/breaks/gate-xmm-exit-restore.diff | a program that ends leaves the next one its SSE registers: the two lines the 3090 wrote in part 24, taken out by the 3090 (the breaker's, caught)
+gate.elf-clock-shares@1 | red | pool/PART.gate@3/gate.c | patch tests/breaks/gate-clock-nanoseconds.diff | clock_gettime64 answers nanoseconds ten times too large (the breaker's, caught)

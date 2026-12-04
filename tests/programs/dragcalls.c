@@ -22,7 +22,8 @@
  *           FILL started beside it is done and gone before it takes its first
  *   FLOAT   divides 1.0 by 3.0 in SSE, which is inexact: Linux starts a program
  *           with every SSE exception masked (MXCSR 0x1f80), so it is not
- *           stopped; "float ok" and the masks it read
+ *           stopped; "float ok" and the masks it read, or "float control
+ *           word wrong" where the x87 one is not Linux's 0x037f
  *   XMM     fills xmm0 to xmm7 with its own pattern (-DPAT, one byte), counts
  *           (-DSPIN, millions), and looks again: "xmm kept", or "xmm lost"
  *           and the register; the registers are the program's own, whoever
@@ -160,12 +161,16 @@ void _start(void)
 #elif defined(FLOAT)
 	static unsigned int one = 0x3f800000, three = 0x40400000, got;	/* 1.0 and 3.0 as the bits of a float */
 	unsigned int mx = 0;
+	unsigned short cw = 0;
 
 	__asm__ volatile("stmxcsr %0" : "=m"(mx));
+	__asm__ volatile("fnstcw %0" : "=m"(cw));
 	__asm__ volatile("movss %1, %%xmm0; divss %2, %%xmm0; movss %%xmm0, %0"
 		: "=m"(got) : "m"(one), "m"(three) : "memory");
 	if ((mx & 0x1f80) != 0x1f80)
 		say("float masks wrong", (long)mx, 1);
+	else if (cw != 0x037f)
+		say("float control word wrong", (long)cw, 1);
 	else
 		say(got == 0x3eaaaaab ? "float ok" : "float wrong", (long)mx, 1);
 #elif defined(XMM)

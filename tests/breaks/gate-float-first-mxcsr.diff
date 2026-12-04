@@ -1,0 +1,11 @@
+--- a/pool/PART.gate@3/gate.c
++++ b/pool/PART.gate@3/gate.c
+@@ -881,7 +881,7 @@
+ 	*(unsigned short *)s->fxsave = 0x037f;		/* x87 control word */
+ 	if (avx_on)
+ 		*(unsigned short *)(s->fxsave + 2) = 0x8000;	/* bit 15: XSAVE format */
+-	*(unsigned int *)(s->fxsave + 24) = 0x1f80;	/* MXCSR */
++	*(unsigned int *)(s->fxsave + 24) = 0x1f00;	/* MXCSR */
+ 
+ 	/* load the initialized state into the processor */
+ 	__asm__ volatile("fxrstor %0" : : "m"(s->fxsave));

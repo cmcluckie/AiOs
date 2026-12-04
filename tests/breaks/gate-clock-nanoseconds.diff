@@ -1,0 +1,11 @@
+--- a/pool/PART.gate@3/gate.c
++++ b/pool/PART.gate@3/gate.c
+@@ -562,7 +562,7 @@
+ 			m = calls->ms();
+ 			t[0] = m / 1000;		/* seconds, low 32 bits */
+ 			t[1] = 0;			/* seconds, high 32 bits: zero */
+-			t[2] = (m % 1000) * 1000000;	/* nanoseconds, low 32 bits */
++			t[2] = (m % 1000) * 10000000;	/* nanoseconds, low 32 bits */
+ 			t[3] = 0;			/* nanoseconds, high 32 bits: zero */
+ 			return 0;
+ 		}

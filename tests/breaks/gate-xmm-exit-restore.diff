@@ -1,0 +1,11 @@
+--- a/pool/PART.gate@3/gate.c
++++ b/pool/PART.gate@3/gate.c
+@@ -1169,8 +1169,6 @@
+ 	 * irq and fault paths instead return a frame from gate_trap, where the next
+ 	 * space's SSE state is already restored (findings 0063).  Do the same on this
+ 	 * path, so the next finds its own xmm0 to xmm7, not the one that just ended. */
+-	if (sse_on)
+-		__asm__ volatile("fxrstor %0" : : "m"(s->fxsave));
+ 	gate_resume_frame(s->cr3, s->frame);
+ }
+ 

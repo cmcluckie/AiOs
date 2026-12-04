@@ -1,0 +1,11 @@
+id      = "0151"
+date    = 2026-12-03
+kind    = "tests"
+touches = ["tests/gate.elf-float-shares@1.toml", "tests/gate.elf-stopped-shares@1.toml", "tests/gate.elf-two-shares@1.toml", "tests/gate.elf-xmm-shares@1.toml", "tests/gate.elf-clock-shares@1.toml", "tests/programs/dragshare-rungs.sh", "tests/programs/dragcalls.c", "tests/mutations.txt", "findings/0078.md"]
+asked   = "Two of the breaker's first five breaks got past their tests (findings 0078).  Put the tests right first: the stopped check counts every Guru Meditation line; the float probe is packed first in the archive as well as after the stopwatch and reads the x87 control word, and its red_when says so; the clock check carries all three lines of a wrong shape.  The five breaks are kept under tests/breaks/ and listed in tests/mutations.txt with three more."
+options = ["put the tests right and keep all five breaks as mutations", "keep going down the list first and put every test right at the end", "change the gate so the two starts are set in one place, and leave the tests"]
+default = "put the tests right and keep all five breaks as mutations"
+chose   = "put the tests right and keep all five breaks as mutations"
+why     = "Chris, 2026-12-03, to the five steps as listed: \"Go\".  And by voice the same day, on a defect that gets out: the test is put right first.  The spec clauses already said what the checks did not, so no clause changes."
+by      = "KEY.chris@1"
+drafted = "Claude"

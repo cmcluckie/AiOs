@@ -1,0 +1,10 @@
+--- a/pool/PART.gate@3/gate.c
++++ b/pool/PART.gate@3/gate.c
+@@ -614,6 +614,7 @@
+ 		if (sched && (frame[13] & 3) == 3) {
+ 			if (sse_on)
+ 				__asm__ volatile("fxsave %0" : "=m"(cur->fxsave));
++			hex8(msg + 18, vec); hex8(msg + 27, addr); kernel_say(msg, sizeof msg - 1); kernel_flush();
+ 			next = sched->fault(vec, addr, cur);
+ 		} else {
+ 			hex8(msg + 18, vec);
