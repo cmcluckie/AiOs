@@ -12,7 +12,8 @@
 #
 # Each origin names its upstream, and each upstream is read from its own clone:
 # linux from LINUX (default ../linux), musl from MUSL (default ../musl),
-# unix-history (V7 and Berkeley) from BSD or V7 (default ../unix-history-repo).
+# unix-history (V7 and Berkeley) from BSD or V7 (default ../unix-history-repo),
+# primes (Dave Plummer's drag race) from PRIMES (default ../Primes), as jig/reader.
 # A part whose clone is not here is reported as not checked, exit 2 unless
 # something was WRONG.  Where a file was lifted whole and untouched (into = ".",
 # every file at its own path; or one file whose one range is all of it), verify
@@ -28,6 +29,7 @@ clone_for() {	# $1 upstream name -> its clone, or nothing
 	linux) d=${LINUX:-$repo/../linux} ;;
 	musl) d=${MUSL:-$repo/../musl} ;;
 	unix-history) d=${BSD:-${V7:-$repo/../unix-history-repo}} ;;
+	primes) d=${PRIMES:-$repo/../Primes} ;;
 	*) d="" ;;
 	esac
 	[ -n "$d" ] && [ -d "$d/.git" ] && echo "$d" || :
