@@ -1,0 +1,11 @@
+id      = "0152"
+date    = 2026-12-05
+kind    = "tests"
+touches = ["specs/tester.3@1.toml", "tests/tester.sweep@1.toml", "tests/programs/agent.sh", "tests/fixtures/agent/sweep/notes-edit.json", "tests/fixtures/agent/sweep/notes-submit.json", "tests/fixtures/agent/sweep/other.json", "tests/fixtures/agent/build/7.json", "tests/mutations.txt", "jig/mutate", "findings/0080.md", "index/tool/agent@1.as-built.md", "index/tool/tester@1.as-built.md", "agent/Cargo.toml", "agent/Cargo.lock", "agent/jigside/Cargo.toml", "agent/tester/Cargo.toml", "agent/mechanic/Cargo.toml"]
+asked   = "The sweep's rule and its test, written before the sweep (SPEC.tester.3@1, TST.tester.sweep@1); TST.agent.break@1 run on the tester's own program, the breaker having moved out of the mechanic's; TST.agent.build@1's fix-to-the-test made three folders deep, so the rule it is there for is the one that refuses it; jig/mutate dating the copy's files when it is made and building into a cache of its own, because it judged one breakage with the last one still compiled in; the breakages listed at their new files, and seven for the sweep (findings 0080)."
+options = ["take all of it", "take the sweep and the move; leave jig/mutate as it was and rerun by hand", "keep the breaker in the mechanic's program"]
+default = "take all of it"
+chose   = "take all of it"
+why     = "Chris, 2026-12-05: \"You're the director.  You decide on architectural stuff.\"  And 2026-12-04, test first: the rule and the red test before the code.  The scorekeeping fix is what makes the agent's mutation counts mean anything."
+by      = "KEY.chris@1"
+drafted = "Claude"

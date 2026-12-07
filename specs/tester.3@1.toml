@@ -1,0 +1,7 @@
+code       = "SPEC.tester.3@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+component  = "TOOL.tester@1"
+clause     = "Given a list of tests and one commit, the sweep hands each test in turn to a breaker on the part it isolates and writes one line for it to a tally as it goes: CAUGHT when its own test went red; for a break its own test stayed green on, the whole suite with the break in, ELSEWHERE naming the first test that went red with it and was not red without it, or HOLE when none did; NONE when the breaker handed in no break that was judged; NOT-GREEN when the test was not green on the jig, and NOT-A-PART when it isolates no part, both without a call to the model.  Every judged break is kept as a diff.  A test already in the tally is not run again.  When the jig cannot be reached the sweep stops, writes nothing for that test, and says so.  Every word in the tally is the program's; none is the model's (findings 0080)."
+author     = "KEY.chris"

@@ -20,7 +20,8 @@
 #   sh tests/programs/agent.sh carry   TST.agent.carry@1: a builder starts from the last change that built
 #   sh tests/programs/agent.sh redo    TST.agent.redo@1: a test that has passed is not given again
 #   sh tests/programs/agent.sh torn    TST.agent.torn@1: a fix and another test that disagree go to strategic
-#   sh tests/programs/agent.sh break   TST.agent.break@1: the breaker, one line or two against one green test
+#   sh tests/programs/agent.sh break   TST.agent.break@1: the breaker, one line or two against one green test (the tester's program since findings 0080)
+#   sh tests/programs/agent.sh sweep   TST.tester.sweep@1: the breaker down a list, a tally, a survivor given the whole suite
 #
 # Exit 0 green, 1 red, 2 where there is no cargo: the agent is built and tested in
 # WSL beside Ollama, and the jig has no Rust toolchain (design.md's tool table).
@@ -40,6 +41,7 @@ if [ "${1:-}" = runtime ]; then
 fi
 RUSTFLAGS="-D warnings" cargo build -q --locked --features fake --manifest-path agent/Cargo.toml 2> "$t/cc" || fail "the agent does not build: $(grep -m1 -E '^error' "$t/cc")$(head -c 200 "$t/cc" | tr '\n' ' ')"
 cp "$CARGO_TARGET_DIR/debug/agent" "$t/agent" || fail "the agent built, but there is no agent at $CARGO_TARGET_DIR/debug/agent"
+[ -f "$CARGO_TARGET_DIR/debug/tester" ] && cp "$CARGO_TARGET_DIR/debug/tester" "$t/tester"
 fx=tests/fixtures/agent; ex=tests/expected
 
 # the toy repo, the fake ssh and the job runner the builder's tests share
@@ -53,6 +55,8 @@ toy() {
 	printf 'int answer = 41;\n' > "$a/pool/PART.toy@1/toy.c"
 	awk 'BEGIN { for (i = 1; i <= 500; i++) printf "note %03d: the answer was 41 in the first draft, kept for now\n", i }' > "$a/pool/PART.toy@1/notes.txt"
 	printf 'code       = "TST.toy.answer@1"\nbinds      = "SPEC.toy.1@1"\n' > "$a/tests/toy.answer@1.toml"
+	# the test's own check, three folders deep like a part's file, so that only "under pool/" refuses a fix to it (findings 0080)
+	mkdir -p "$a/tests/expected"; printf '# the answer is 42\n' > "$a/tests/expected/toy.answer@1.check"
 	printf 'code       = "SPEC.toy.1@1"\nclause     = "The answer is \\"42\\", not 41."\n' > "$a/specs/toy.1@1.toml"
 	printf 'You are a builder for the toy.\n' > "$a/prompts/builder@1.txt"
 	cp prompts/friend@3.txt "$a/prompts/"
@@ -460,7 +464,7 @@ break)
 		printf 'job = "toy"\ntest = "%s"\npart = "PART.toy@1"\nat = "%s"\ntry = %s\nprompt = "breaker@1"\nmodel = "qwen3.8:27b"\nnum_ctx = 2048\nroom_share = 50\n%s\n' "$2" "$at" "${4:-1}" "${3:-}" > "$t/$1.toml"
 		(cd "$a" && AGENT_FAKE="$t/$1" AGENT_SSH="sh $t/ssh" AGENT_JIG=toy@jig AGENT_OUT="$t/out" AGENT_QUIET=1 \
 			AGENT_RUNS="sh $here/jig/runs" RUNS="$t/runs" PRICES="$here/jig/prices.toml" AGENT_SITTING=20261130T120000Z \
-			"$t/agent" break "$t/$1.toml" > "$t/$1.out" 2> "$t/$1.err"); rc=$?
+			"$t/tester" break "$t/$1.toml" > "$t/$1.out" 2> "$t/$1.err"); rc=$?
 		o="$t/out/toy-try${4:-1}"
 	}
 	said() { jq -r "[.messages[] | select(.role == \"tool\")][$2].content" "$t/$1/sent-$3.json"; }
@@ -1053,5 +1057,63 @@ bedrock)
 	[ $rc -eq 1 ] && grep -q 'chmod 600' "$t/open/err" && [ ! -f "$t/open/sent-1.json" ] ||
 		fail "a key file others can read gave exit $rc, said $(head -1 "$t/open/err"), and sent $(ls "$t/open" | grep -c sent)"
 	echo "gear 2: one call to Converse in the key file's region, signed for bedrock; the system prompt, the reply's limit, turns that alternate, each tool answer handed back as the result of its own call and a note after it joined to the same turn, the tools as toolSpecs; a tool call read back with its why and tokens; end_turn, max_tokens and a full context told apart; a key others can read refused before anything is sent" ;;
+sweep)
+	# the sweep (findings 0080): the breaker down a list of tests, one break each, and
+	# a tally written as it goes.  A break its own test missed is given the whole suite
+	# before it is called a hole.  Every verdict is the program's.
+	toy
+	rm -f "$h/asked.txt"
+	printf 'int answer = 42;\n' > "$a/pool/PART.toy@1/toy.c"
+	for x in answer other old; do printf 'code       = "TST.toy.%s@1"\nbinds      = "SPEC.toy.1@1"\nisolates   = "PART.toy@1"\n' $x > "$a/tests/toy.$x@1.toml"; done
+	printf 'code       = "TST.toy.tool@1"\nbinds      = "SPEC.toy.1@1"\nisolates   = "TOOL.toy@1"\n' > "$a/tests/toy.tool@1.toml"
+	printf 'You are a breaker for the toy.\n' > "$a/prompts/breaker@1.txt"
+	(cd "$a" && git add -A && git -c user.name=t -c user.email=t@t commit -qm green) || fail "could not make the toy green"
+	at=$(git -C "$a" rev-parse --short=9 HEAD)
+	[ -x "$t/tester" ] || fail "there is no tester: the sweep is built as its own program, apart from the mechanic's"
+	sw() {	# sw CASE NAME TEST...: a sweep called NAME of the toy at its commit, the replies in $t/CASE
+		c=$1; nm=$2; shift 2
+		{ printf 'sweep = "%s"\nat = "%s"\nprompt = "breaker@1"\nmodel = "qwen3.8:27b"\nnum_ctx = 2048\nroom_share = 50\ntests = [' "$nm" "$at"; for x; do printf '"%s", ' "$x"; done; printf ']\n'; } > "$t/$c.toml"
+		(cd "$a" && AGENT_FAKE="$t/$c" AGENT_SSH="sh $t/ssh" AGENT_JIG=toy@jig AGENT_OUT="$t/out" AGENT_QUIET=1 \
+			AGENT_RUNS="sh $here/jig/runs" RUNS="$t/runs" PRICES="$here/jig/prices.toml" AGENT_SITTING=20261205T120000Z \
+			"$t/tester" sweep "$t/$c.toml" > "$t/$c.out" 2> "$t/$c.err"); rc=$?
+		y="$t/out/sweep-$nm/tally.txt"; k="$t/out/sweep-$nm/breaks"
+	}
+	sent() { ls "$t/$1" | grep -c '^sent-.*\.json$'; }
+	line() { grep "^$1 *$2  " "$y"; }
+	# four tests: one caught, one a hole, one red before, one of a tool
+	mkdir "$t/four"; cp "$fx/break/b41.json" "$t/four/1.json"; cp "$fx/sweep/notes-edit.json" "$t/four/2.json"; cp "$fx/sweep/notes-submit.json" "$t/four/3.json"
+	sw four toy toy.answer@1 toy.other@1 toy.old@1 toy.tool@1
+	[ $rc -eq 0 ] && [ -f "$y" ] || fail "a sweep of four tests gave exit $rc and $(wc -l < "$y" 2> /dev/null || echo no) tally: $(head -2 "$t/four.err" | tr '\n' ' ')"
+	line CAUGHT toy.answer@1 | grep -q 'FAIL  TST.toy.answer@1  0s  the answer is 41, not 42' || fail "a break its test went red on is not CAUGHT with the test's line: $(grep 'toy.answer@1' "$y")"
+	line HOLE toy.other@1 > /dev/null || fail "a break no test went red on is not a HOLE: $(grep 'toy.other@1' "$y")"
+	line NOT-GREEN toy.old@1 | grep -q 'FAIL  TST.toy.old@1' || fail "a test red on the jig is not NOT-GREEN with its line: $(grep 'toy.old@1' "$y")"
+	line NOT-A-PART toy.tool@1 | grep -q 'TOOL.toy@1' || fail "a test of a tool is not NOT-A-PART naming what it isolates: $(grep 'toy.tool@1' "$y")"
+	[ "$(grep -c . "$y")" -eq 4 ] || fail "four tests gave $(grep -c . "$y") lines in the tally"
+	[ "$(sent four)" -eq 3 ] || fail "the model was called $(sent four) times for two breaks of one, two and no calls"
+	grep -q 'toy.tool@1' "$h/asked.txt" && fail "a test of a tool was run on the jig"
+	[ "$(grep -c '^$' "$h/asked.txt")" -eq 2 ] || fail "the whole suite was run $(grep -c '^$' "$h/asked.txt") times, not once without the break and once with the one its test missed"
+	grep -q '^+int answer = 41;$' "$k/toy.answer@1.diff" && grep -q '^+note 007: the answer was 40' "$k/toy.other@1.diff" || fail "the judged breaks are not kept as diffs: $(ls "$k" 2> /dev/null | tr '\n' ' ')"
+	grep -qi -e 'certainly' -e 'will catch' "$y" && fail "the model's words are in the tally: $(grep -i -e certainly -e 'will catch' "$y")"
+	# a break its own test missed and another caught is ELSEWHERE, naming that test and not one red before
+	mkdir "$t/else"; cp "$fx/sweep/other.json" "$t/else/1.json"
+	sleep 1	# runs/ names a run by the second it was recorded in; the first sweep's toy.answer@1 was this second
+	sw else toy2 toy.answer@1
+	[ $rc -eq 0 ] && line ELSEWHERE toy.answer@1 | grep -q 'TST.toy.other@1' || fail "a break caught by another test is not ELSEWHERE naming it: exit $rc, $(cat "$y" 2> /dev/null)"
+	grep -q 'TST.toy.old@1' "$y" && fail "a test red before the break is named as catching it: $(cat "$y")"
+	# the same sweep again, with one more test: only the new one is looked at, and no model is called
+	sw else toy2 toy.answer@1 toy.tool@1
+	[ $rc -eq 0 ] && [ "$(grep -c . "$y")" -eq 2 ] && [ "$(grep -c 'toy.answer@1' "$y")" -eq 1 ] && [ "$(sent else)" -eq 1 ] ||
+		fail "a second sweep ran a test already in the tally again: exit $rc, $(grep -c . "$y") lines, $(sent else) calls"
+	# a jig that goes away: the sweep stops, says so, and writes nothing for that test or the next
+	mkdir "$t/down"; cp "$fx/break/b41.json" "$t/down/1.json"; cp "$fx/break/b41.json" "$t/down/2.json"
+	sleep 1
+	JIGDOWN="$t/jigdown"; export JIGDOWN
+	sw down toy3 toy.answer@1 toy.other@1
+	unset JIGDOWN
+	[ $rc -eq 2 ] || fail "a sweep whose jig went away gave exit $rc"
+	[ ! -s "$y" ] || fail "a sweep whose jig went away wrote: $(cat "$y")"
+	grep -qi 'jig' "$t/down.err" || fail "a sweep whose jig went away did not say so: $(head -1 "$t/down.err")"
+	echo "a sweep: four tests, one CAUGHT with its line, one a HOLE after the whole suite, one NOT-GREEN and one NOT-A-PART with no call; a break caught by another test ELSEWHERE, naming it and not the one red before; every judged break kept as a diff; a test already in the tally not run again; a jig that went away stops it with nothing written; no word of the model's in the tally"
+	;;
 *)	fail "tests/programs/agent.sh needs a mode: runtime, note, plan, chat, build, limit, direct or bedrock" ;;
 esac

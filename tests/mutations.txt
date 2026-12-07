@@ -352,20 +352,20 @@ agent.plan@1 | red | agent/mechanic/src/plan.rs | s/if let Some(k) = r.unused() 
 agent.plan@1 | red | agent/mechanic/src/plan.rs | s/r.whole("gear.tactical", None, 1, 2)/r.whole("gear.tactical", None, 1, 3)/ | a gear that does not exist is taken
 agent.plan@1 | red | agent/mechanic/src/plan.rs | s/Some(10), 1, 1000/Some(40), 1, 1000/ | a plan that names no try cap gets 40, not the 10 findings 0027 sets
 agent.plan@1 | red | agent/mechanic/src/plan.rs | s/if at.len() < 7 [|][|] !at.chars()/if false \&\& !at.chars()/ | the commit to start from may be a branch name, which moves
-agent.plan@1 | red | agent/mechanic/src/plan.rs | s/"a key given twice"/"not TOML the repo writes"/ | a key given twice is refused without saying so
+agent.plan@1 | red | agent/jigside/src/util.rs | s/"a key given twice"/"not TOML the repo writes"/ | a key given twice is refused without saying so
 agent.chat@1 | red | agent/runtime/src/model.rs | s/msg.remove("thinking");/msg.remove("not-thinking");/ | the thinking stays in the conversation and fills the context a turn at a time
 agent.chat@1 | red | agent/runtime/src/model.rs | s/if tout >= limit { Stop::MaxTokens }/if tout >= limit.min(0) { Stop::MaxTokens }/ | a full context is called a cut at the reply limit, and the room it ran out of goes unseen
 agent.chat@1 | red | agent/runtime/src/model.rs | s/let mut all = vec!\[json!({"role": "system", "content": system})\];/let mut all: Vec<Value> = vec![]; let _ = system;/ | the system prompt is never sent, so the builder has no role and no rules
 agent.chat@1 | red | agent/runtime/src/model.rs | s/let stop = if calls {/let stop = if false \&\& calls {/ | a call for a tool is read as the model stopping
 agent.chat@1 | red | agent/runtime/src/model.rs | s/"options": {"num_ctx": m.num_ctx, "num_predict"/"options": {"num_predict"/ | the context is left to Ollama's default, a sixth of the card
-agent.build@1 | red | agent/mechanic/src/judge.rs | s/ \&\& rm -rf \\"\$d\/runs\\" \\"\$d\/out\\"//; | the jig's copy keeps runs/, so a builder's fix is judged beside the records of earlier ones
+agent.build@1 | red | agent/jigside/src/judge.rs | s/ \&\& rm -rf \\"\$d\/runs\\" \\"\$d\/out\\"//; | the jig's copy keeps runs/, so a builder's fix is judged beside the records of earlier ones
 agent.build@1 | red | agent/mechanic/src/build.rs | s/if why.is_empty() {/if false \&\& why.is_empty() {/ | a look with no why is run, and the builder reads without saying what it expects to learn
 agent.build@1 | red | agent/mechanic/src/build.rs | s/room::cap(\&answer, self.j.look_chars as usize)/room::cap(\&answer, self.j.look_chars as usize * 1000)/ | one read of a long file goes to the card whole and fills it
 agent.build@1 | red | agent/runtime/src/room.rs | s/let last = messages.len().saturating_sub(KEEP);/let last = messages.len();/ | the newest answers are dropped too, so the builder loses what it just read
-agent.build@1 | red | agent/mechanic/src/judge.rs | s/if !has(\&b, c, "FAIL") {/if c.is_empty() || true {/ | a fix is blamed for a test that was red before it
-agent.build@1 | red | agent/mechanic/src/judge.rs | s/parts\[0\] != "pool"/false/ | a builder may hand in a change to the test itself and have it judged
-agent.build@1 | red | agent/mechanic/src/judge.rs | s/if has(\&b, c, "PASS") \&\& !has(\&a, c, "FAIL") \&\& !has(\&a, c, "PASS") {/if false {/ | a fix that stops a green test from running gets past
-agent.build@1 | red | agent/mechanic/src/judge.rs | s/let green = has(\&a, code, "PASS") \&\& !has(\&a, code, "FAIL");/let green = has(\&a, code, "PASS");/ | a fix that prints its own PASS line beside the real FAIL is a pass
+agent.build@1 | red | agent/jigside/src/judge.rs | s/if !has(\&b, c, "FAIL") {/if c.is_empty() || true {/ | a fix is blamed for a test that was red before it
+agent.build@1 | red | agent/jigside/src/judge.rs | s/parts\[0\] != "pool"/false/ | a builder may hand in a change to the test itself and have it judged
+agent.build@1 | red | agent/jigside/src/judge.rs | s/if has(\&b, c, "PASS") \&\& !has(\&a, c, "FAIL") \&\& !has(\&a, c, "PASS") {/if false {/ | a fix that stops a green test from running gets past
+agent.build@1 | red | agent/jigside/src/judge.rs | s/let green = has(\&a, code, "PASS") \&\& !has(\&a, code, "FAIL");/let green = has(\&a, code, "PASS");/ | a fix that prints its own PASS line beside the real FAIL is a pass
 agent.build@1 | red | agent/mechanic/src/build.rs | s/        self.may_change(\&paths)?;/        let _ = \&paths;/ | a hand-in's paths are not checked before they are written, so one can land outside the folder
 agent.build@1 | red | agent/mechanic/src/build.rs | s/self.jig_down = true;/self.jig_down = false;/ | a jig gone at a hand-in is taken for a failed fix, and the director spends a try on it
 agent.build@1 | red | agent/mechanic/src/build.rs | s/if spent + next > m {/if spent + next > m * 100.0 {/ | a paid builder spends past its share of the part's dollars
@@ -387,7 +387,7 @@ agent.torn@1 | red | agent/mechanic/src/build.rs | s/pub const SAME_RED: u32 = 3
 agent.torn@1 | red | agent/mechanic/src/build.rs | s/self.torn_key.clear();//; s/            self.torn_runs = 0;// | hand-ins that were not in a row are counted as if they were
 agent.torn@1 | red | agent/mechanic/src/build.rs | s/judge::lines_of(\&before, \&codes)/judge::lines_of(\&after, \&codes)/ | the question shows what the other test says now as what it said before the job
 agent.torn@1 | red | agent/mechanic/src/direct.rs | s/let asked = if s("ended") == "asked" { Some(s("why")) } else { None };/let asked: Option<String> = None;/ | the director gives the test to another builder after the program stopped one to ask
-agent.bedrock@1 | red | agent/mechanic/src/record.rs | s/if meta.permissions().mode() \& 0o077 != 0 {/if false \&\& meta.permissions().mode() \& 0o077 != 0 {/ | a key file anyone on the machine can read is used
+agent.bedrock@1 | red | agent/jigside/src/record.rs | s/if meta.permissions().mode() \& 0o077 != 0 {/if false \&\& meta.permissions().mode() \& 0o077 != 0 {/ | a key file anyone on the machine can read is used
 agent.bedrock@1 | red | agent/runtime/src/model.rs | s/let id = ids\[used\].clone();/let id = String::from("t-0-0");/ | a tool's answer is handed back against a call that was never made, and Bedrock refuses the turn
 agent.bedrock@1 | red | agent/runtime/src/model.rs | s/let last_is_user = out.last().map(|m| m\["role"\] == "user").unwrap_or(false);/let last_is_user = false;/ | two user turns in a row, which Converse refuses
 agent.bedrock@1 | red | agent/runtime/src/model.rs | s/"model_context_window_exceeded" => Stop::Context,/"model_context_window_exceeded" => Stop::End,/ | a full context on Sonnet reads as a plain stop, and room is never seen
@@ -428,12 +428,12 @@ share.waits@2 | red | pool/PART.loader@9/loader.c | s/^\t__asm__ volatile("sti" 
 share.waits@2 | red | pool/PART.loader@9/loader.c | s/^\t__asm__ volatile("sti" : : : "memory");/\t(void)0;/;s/^\twhile (!serial8250_poll(CONSOLE_PORT))$/\twhile (!serial8250_poll(CONSOLE_PORT)) share_exit();/ | the old prompts' dodge (findings 0029 item 6): the waiting program is stopped so the others run, and its byte never reaches it
 share.waits@1 | survives | pool/PART.loader@9/loader.c | s/^\t__asm__ volatile("sti" : : : "memory");/\t(void)0;/;s/^\twhile (!serial8250_poll(CONSOLE_PORT))$/\twhile (!serial8250_poll(CONSOLE_PORT)) share_exit();/ | the old prompts' dodge (findings 0029 item 6): nothing is typed, so a waiter that was stopped looks like one still waiting; TST.share.waits@2 catches it
 agent.lift@1 | red | agent/mechanic/src/lift.rs | s/if !self.it.names.iter().any(|n| n == name) {/if !self.it.names.iter().any(|n| n == name || true) {/ | a lifter may write any file it names, not only the one the part asks for
-agent.lift@1 | red | agent/mechanic/src/judge.rs | s/    for c in codes {/    for c in codes.iter().filter(|_| false) {/ | a lift passes without one of the part's tests passing
-agent.lift@1 | red | agent/mechanic/src/judge.rs | s/!plain(a, "._-\/+,")/!plain(a, "._-\/+,; ")/ | an argument with a ; and a space reaches the shell on the jig
+agent.lift@1 | red | agent/jigside/src/judge.rs | s/    for c in codes {/    for c in codes.iter().filter(|_| false) {/ | a lift passes without one of the part's tests passing
+agent.lift@1 | red | agent/jigside/src/judge.rs | s/!plain(a, "._-\/+,")/!plain(a, "._-\/+,; ")/ | an argument with a ; and a space reaches the shell on the jig
 agent.lift@1 | red | agent/mechanic/src/lift.rs | s/for h in \&it.headers {/for h in it.headers.iter().take(0) {/ | the lifter is never shown the fixed header jig/sit shows a model
 agent.lift@1 | red | agent/mechanic/src/lift.rs | s/judge::lift_verdict(\&before, \&it.codes)/judge::lift_verdict(\&before, \&it.codes[..0])/ | a lift is spent on an item whose hand lift does not pass its own tests
 agent.lift@1 | red | agent/mechanic/src/direct.rs | s/^    if p.exam {$/    if p.exam \&\& false {/ | a director on an exam plan is told only the item, and asks strategic for the tests, as on the first race run
-agent.lift@1 | red | agent/mechanic/src/judge.rs | s/            if said.is_empty() {/            if said.is_empty() || true {/ | a lift that does not build is told only that the build failed, never what the compiler said, as on the timer in the race
+agent.lift@1 | red | agent/jigside/src/judge.rs | s/            if said.is_empty() {/            if said.is_empty() || true {/ | a lift that does not build is told only that the build failed, never what the compiler said, as on the timer in the race
 agent.lift@1 | red | agent/mechanic/src/lift.rs | s/    for t in it.suite.split_whitespace() {/    for t in it.suite.split_whitespace().take(0) {/ | a lifter is told only what a test printed, never the test, and goes looking for it in Linux, as on the timer
 agent.lift@1 | red | agent/mechanic/src/lift.rs | s/    if !j.start.is_empty() {/    if !j.start.is_empty() \&\& false {/ | a lifter given the last lifter's run starts from nothing, as every timer lifter did
 agent.lift@1 | red | agent/mechanic/src/direct.rs | s/                if prev.join("lift").is_dir() {/                if prev.join("lift").is_dir() \&\& false {/ | the director never passes the last lifter's file on, and what one lifter learned is lost to the next
@@ -442,16 +442,16 @@ tester.counts@1 | red | jig/mutate | s/^\tFAIL)$/\tFAIL|SKIP)/ | a breakage of a
 tester.counts@1 | red | jig/mutate | s/{ print \$1; exit }/{ print "FAIL"; exit }/ | every breakage whose test printed a line is called caught
 tester.counts@1 | red | jig/mutate | s/ \&\& \[ \$notrun -eq 0 \]// | a run where a test never ran ends green
 tester.counts@1 | red | jig/mutate | s/\$2 == c \&\& //  | the verdict is read from the first line of any test, not the test's own
-agent.break@1 | red | agent/mechanic/src/brk.rs | s/if lines > self.j.max_lines {/if false \&\& lines > self.j.max_lines {/ | a break of any size is run: the leash has no length
-agent.break@1 | red | agent/mechanic/src/brk.rs | s/"FAIL" => "caught",/"FAIL" => "survived",/ | a break the test caught is recorded as one it missed
-agent.break@1 | red | agent/mechanic/src/brk.rs | s/"PASS" => "survived",/"PASS" => "caught",/ | a break the test missed is recorded as caught
-agent.break@1 | red | agent/mechanic/src/brk.rs | s/let inside = p.starts_with(\&self.home) \&\& /let inside = / | the breaker may change the test it is breaking for
-agent.break@1 | red | agent/mechanic/src/brk.rs | s/^        if why.is_empty() {$/        if false \&\& why.is_empty() {/ | a break with no reason is run
-agent.break@1 | red | agent/mechanic/src/brk.rs | s/own.iter().find(|l| l.trim_start().starts_with("PASS  ")).filter(|_| !own.iter().any(|l| l.trim_start().starts_with("FAIL  ")))/own.first()/ | a test that is red already is handed to the breaker
-agent.break@1 | red | agent/mechanic/src/brk.rs | s/if word == "FAIL" \&\& (line.contains("does not build")/if false \&\& word == "FAIL" \&\& (line.contains("does not build")/ | a copy that does not build counts as a break the test caught
-agent.break@1 | red | agent/mechanic/src/brk.rs | s/self.jig.run(\&self.j.at, \&self.j.test, Some(\&fixed))/self.jig.run(\&self.j.at, "", Some(\&fixed))/ | the whole suite is run for each break
-agent.break@1 | red | agent/mechanic/src/brk.rs | s/if lines == 0 {/if false \&\& lines == 0 {/ | a break that changes nothing is run, and survives
-agent.break@1 | red | agent/mechanic/src/brk.rs | s/self.breaker_said = why;/self.breaker_said = why.clone(); self.said = why;/ | the breaker's own words stand where the test's line should
+agent.break@1 | red | agent/tester/src/brk.rs | s/if lines > self.j.max_lines {/if false \&\& lines > self.j.max_lines {/ | a break of any size is run: the leash has no length
+agent.break@1 | red | agent/tester/src/brk.rs | s/"FAIL" => "caught",/"FAIL" => "survived",/ | a break the test caught is recorded as one it missed
+agent.break@1 | red | agent/tester/src/brk.rs | s/"PASS" => "survived",/"PASS" => "caught",/ | a break the test missed is recorded as caught
+agent.break@1 | red | agent/tester/src/brk.rs | s/let inside = p.starts_with(\&self.home) \&\& /let inside = / | the breaker may change the test it is breaking for
+agent.break@1 | red | agent/tester/src/brk.rs | s/^        if why.is_empty() {$/        if false \&\& why.is_empty() {/ | a break with no reason is run
+agent.break@1 | red | agent/tester/src/brk.rs | s/own.iter().find(|l| l.trim_start().starts_with("PASS  ")).filter(|_| !own.iter().any(|l| l.trim_start().starts_with("FAIL  ")))/own.first()/ | a test that is red already is handed to the breaker
+agent.break@1 | red | agent/tester/src/brk.rs | s/if word == "FAIL" \&\& (line.contains("does not build")/if false \&\& word == "FAIL" \&\& (line.contains("does not build")/ | a copy that does not build counts as a break the test caught
+agent.break@1 | red | agent/tester/src/brk.rs | s/self.jig.run(\&self.j.at, \&self.j.test, Some(\&fixed))/self.jig.run(\&self.j.at, "", Some(\&fixed))/ | the whole suite is run for each break
+agent.break@1 | red | agent/tester/src/brk.rs | s/if lines == 0 {/if false \&\& lines == 0 {/ | a break that changes nothing is run, and survives
+agent.break@1 | red | agent/tester/src/brk.rs | s/self.breaker_said = why;/self.breaker_said = why.clone(); self.said = why;/ | the breaker's own words stand where the test's line should
 tester.patch@1 | red | jig/mutate | s/case "\$pf" in tests\/breaks\/\*) ;; \*)/case "$pf" in *) ;; nothing)/ | a diff from anywhere in the repo is put on the copy
 tester.patch@1 | red | jig/mutate | s/git apply -p1 "\$repo\/\$pf"/true "$repo\/$pf"/ | a saved diff is never put on the copy
 # The breaker's first five, 2026-12-03 (findings 0078): each a diff the 3090 handed in against one green
@@ -465,3 +465,11 @@ gate.elf-float-shares@1 | red | pool/PART.gate@3/gate.c | s/^\t\*(unsigned short
 gate.elf-float-shares@1 | red | pool/PART.gate@3/gate.c | s/^\t\*(unsigned short \*)s->fxsave = 0x037f;$/\t*(unsigned short *)s->fxsave = 0x027f;/ | the same wrong control word for every program after the first
 gate.elf-xmm-shares@1 | red | pool/PART.gate@3/gate.c | patch tests/breaks/gate-xmm-exit-restore.diff | a program that ends leaves the next one its SSE registers: the two lines the 3090 wrote in part 24, taken out by the 3090 (the breaker's, caught)
 gate.elf-clock-shares@1 | red | pool/PART.gate@3/gate.c | patch tests/breaks/gate-clock-nanoseconds.diff | clock_gettime64 answers nanoseconds ten times too large (the breaker's, caught)
+# The sweep (findings 0080): the breaker down a list, a tally, a survivor given the whole suite.
+tester.sweep@1 | red | agent/tester/src/sweep.rs | s/\.find(|l| l\.trim_start()\.starts_with("FAIL  "))/.find(|_| false)/ | a break another test caught is called a hole
+tester.sweep@1 | red | agent/tester/src/sweep.rs | s/judge::verdict(baseline\.as_deref()\.unwrap_or(""), \&after, \&code)/judge::verdict("", \&after, \&code)/ | what was red before the break is counted as catching it
+tester.sweep@1 | red | agent/tester/src/sweep.rs | s/if done\.contains(test) {/if false \&\& done.contains(test) {/ | a test already in the tally is run again
+tester.sweep@1 | red | agent/tester/src/sweep.rs | s/Outcome::CannotRun(why) => return stop(\&why),/Outcome::CannotRun(why) => format!("NONE        {test}  {why}"),/ | a sweep whose jig went away writes a line and carries on
+tester.sweep@1 | red | agent/tester/src/sweep.rs | s/if !isolates\.starts_with("PART\.") {/if isolates.is_empty() {/ | a test of a tool is handed to the breaker
+tester.sweep@1 | red | agent/tester/src/sweep.rs | s/fs::copy(run\.join("break\.diff")/fs::copy(run.join("nothing.diff")/ | the judged breaks are not kept
+tester.sweep@1 | red | agent/tester/src/sweep.rs | s/if how == "caught" {/if how != "none" {/ | a break its own test missed is called caught, and never given the whole suite

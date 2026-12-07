@@ -28,6 +28,9 @@
 set -u
 repo=$(cd "$(dirname "$0")/.." && pwd); cd "$repo"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+# a build cache of its own: a broken copy's build must never be what the next
+# plain test run finds already built (findings 0080)
+CARGO_TARGET_DIR=${MUTATE_CARGO_TARGET_DIR:-$HOME/.cache/aios/mutate}; export CARGO_TARGET_DIR
 killed=0; survived=0; known=0; noop=0; nobuild=0
 log="$tmp/log"
 commit=$(git rev-parse --short HEAD 2>/dev/null || echo "${AIOS_COMMIT:-not a git checkout}")
@@ -39,7 +42,11 @@ tab=$(printf '\t')
 while IFS="$tab" read -r t expect file expr what; do
 	[ -n "${1:-}" ] && case "$t" in "$1"*) ;; *) continue ;; esac
 	rm -rf "$tmp/copy"; mkdir "$tmp/copy"
-	tar --exclude=./out --exclude=./.git -cf - . | tar -xf - -C "$tmp/copy"
+	# -m: every file in the copy is dated now, not as it was in the repo.  The copy is
+	# always at the same path, so a build cache that goes by dates (cargo's) would
+	# otherwise take the last breakage's file, put back with its old date, as already
+	# built, and judge this breakage with the last one still in it (findings 0080)
+	tar --exclude=./out --exclude=./.git -cf - . | tar -xmf - -C "$tmp/copy"
 	cp "$file" "$tmp/orig"
 	case "$expr" in
 	"patch "*)

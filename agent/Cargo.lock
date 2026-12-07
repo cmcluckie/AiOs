@@ -500,6 +500,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
+name = "jigside"
+version = "0.1.0"
+dependencies = [
+ "runtime",
+ "toml",
+]
+
+[[package]]
 name = "js-sys"
 version = "0.3.106"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -538,6 +546,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 name = "mechanic"
 version = "0.1.0"
 dependencies = [
+ "jigside",
  "runtime",
  "serde",
  "serde_json",
@@ -971,6 +980,16 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn",
+]
+
+[[package]]
+name = "tester"
+version = "0.1.0"
+dependencies = [
+ "jigside",
+ "runtime",
+ "serde_json",
+ "toml",
 ]
 
 [[package]]

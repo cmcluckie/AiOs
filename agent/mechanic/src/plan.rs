@@ -36,18 +36,7 @@ pub struct Plan {
 }
 
 /// toml's own words for what it could not read, said plainly with the line
-pub fn toml_error(path: &str, text: &str, e: &toml::de::Error) -> String {
-    let line = e.span().map(|s| text[..s.start.min(text.len())].lines().count().max(1)).unwrap_or(0);
-    let said = e.message().to_string();
-    let plain = if said.contains("duplicate key") {
-        "a key given twice"
-    } else if said.contains("string") && (said.contains("unterminated") || said.contains("invalid basic string") || said.contains("newline")) {
-        "a string not closed"
-    } else {
-        "not TOML the repo writes"
-    };
-    format!("{path} line {line}: {plain} ({})", said.trim())
-}
+pub use jigside::util::toml_error;
 
 struct Reader {
     t: Table,

@@ -22,19 +22,7 @@ pub struct Job<'a> {
 }
 
 /// A TOML basic string: backslash and quote escaped, control characters dropped.
-pub fn toml_string(s: &str, max: usize) -> String {
-    let mut out = String::from("\"");
-    for c in s.chars().take(max) {
-        if c == '\\' || c == '"' {
-            out.push('\\');
-        }
-        if c as u32 >= 0x20 {
-            out.push(c);
-        }
-    }
-    out.push('"');
-    out
-}
+pub use jigside::util::toml_string;
 
 /// The code and the message of a line: the word after the first two spaces, and
 /// what follows the time.

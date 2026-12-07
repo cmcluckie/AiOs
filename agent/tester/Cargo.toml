@@ -1,0 +1,23 @@
+[package]
+name = "tester"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The tester agent (design.md, agent 1: manufacture failures before the world does):
+# the breaker and the sweep, apart from the mechanic's program, sharing no prompt
+# and no part plan with it (findings 0080).
+
+[[bin]]
+name = "tester"
+path = "src/main.rs"
+
+[features]
+fake = ["runtime/fake"]
+
+[dependencies]
+runtime = { version = "0.1.0", path = "../runtime" }
+jigside = { version = "0.1.0", path = "../jigside" }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "1.1.8"

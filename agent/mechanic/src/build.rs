@@ -22,7 +22,7 @@ use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 pub const MAX_FILES: usize = 32;
 
@@ -164,15 +164,7 @@ fn field(path: &Path, key: &str) -> Option<String> {
     t.get(key)?.as_str().map(String::from)
 }
 
-pub(crate) fn say(quiet: bool, s: &str) {
-    if !quiet {
-        eprintln!("  {s}");
-    }
-}
-
-pub(crate) fn now() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
-}
+pub(crate) use jigside::util::{now, say};
 
 const TOOLS: &str = r#"[{"type":"function","function":{"name":"look","description":"Look at the repo, as it stands with the test red. command is list (args: a folder), read (args: a file, then optionally the first and last line to show, or give them as start_line and end_line; at most 400 lines at a time; it answers with the file, the lines shown and how many it has, then each line with its number) or find (args: a word, then optionally a folder or file to look in; otherwise pool, specs, tests, index, findings and jig).","parameters":{"type":"object","properties":{"why":{"type":"string","description":"What you expect to learn from this look, in one sentence. A look without it is refused."},"command":{"type":"string","enum":["list","read","find"]},"args":{"type":"array","items":{"type":"string"}},"start_line":{"type":"integer"},"end_line":{"type":"integer"}},"required":["why","command","args"]}}},{"type":"function","function":{"name":"edit_file","description":"Change a file on disk, in your copy of the repo: old, copied exactly from the file and there exactly once, is replaced by new. Only existing files under pool/, all in the same part. Nothing is judged until you hand in; what you look at afterwards shows the change.","parameters":{"type":"object","properties":{"path":{"type":"string"},"old":{"type":"string","description":"The lines to replace, exactly as they are in the file, enough of them to be there once."},"new":{"type":"string"}},"required":["path","old","new"]}}},{"type":"function","function":{"name":"submit_fix","description":"Hand in what you changed on disk; files, if given, are first written whole: each its path (an existing file under pool/, all in the same part, e.g. pool/PART.gate@2/) and its whole new content. The fix is judged by every test: a pass ends the run; otherwise you are told what the tests printed, your changes stay on disk, and you may change them and hand in again while you have calls left. A run that ends without a hand-in has what is on disk handed in for it.","parameters":{"type":"object","properties":{"files":{"type":"array","items":{"type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"}},"required":["path","content"]}}}}}}]"#;
 
@@ -635,10 +627,7 @@ pub fn max_call() -> f64 {
     std::env::var("AGENT_MAX_COST").ok().and_then(|v| v.parse::<f64>().ok()).filter(|v| *v > 0.0).unwrap_or(0.50)
 }
 
-pub(crate) fn absolute(p: &str) -> PathBuf {
-    let p = PathBuf::from(p);
-    if p.is_absolute() { p } else { std::env::current_dir().unwrap_or_default().join(p) }
-}
+pub(crate) use jigside::util::absolute;
 
 /// Runs the job; 0 a pass, 1 not a pass, 2 cannot run here.
 pub fn run(jobpath: &str) -> i32 {

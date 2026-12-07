@@ -8,12 +8,10 @@
 //! The loop, the look and the limits are the builder's.  New for AiOs: nothing
 //! here is ported.
 
-use crate::build::{absolute, now, say};
-use crate::judge::{self, Jig};
-use crate::look;
-use crate::note;
-use crate::record::Runs;
-use crate::util::plain;
+use jigside::judge::{self, Jig};
+use jigside::look;
+use jigside::record::Runs;
+use jigside::util::{absolute, now, plain, say, toml_error, toml_string};
 use runtime::model::{Model, Stop};
 use runtime::react::{self, Ended, Hooks, Step};
 use runtime::{prompts, room};
@@ -25,7 +23,7 @@ use std::time::{Duration, Instant};
 
 pub const MAX_FILES: usize = 8;
 
-struct Job {
+pub struct Job {
     job: String,
     test: String,
     part: String,
@@ -45,7 +43,13 @@ struct Job {
 
 fn read_job(path: &str) -> Result<Job, String> {
     let text = fs::read_to_string(path).map_err(|_| format!("{path} could not be read"))?;
-    let t: toml::Table = toml::from_str(&text).map_err(|e| crate::plan::toml_error(path, &text, &e))?;
+    parse_job(&text, path)
+}
+
+/// A breaker's job from its TOML, checked as a job file is; the sweep makes one per test.
+pub fn parse_job(text: &str, path: &str) -> Result<Job, String> {
+    let text = text.to_string();
+    let t: toml::Table = toml::from_str(&text).map_err(|e| toml_error(path, &text, &e))?;
     let known = ["job", "test", "part", "at", "try", "prompt", "model", "num_ctx", "max_turns", "max_tokens", "think_tokens", "look_chars", "room_share", "max_lines", "deadline"];
     if let Some(k) = t.keys().find(|k| !known.contains(&k.as_str())) {
         return Err(format!("{k} is not something a breaker's job has"));
@@ -347,16 +351,37 @@ impl Hooks for Breaker<'_> {
     }
 }
 
+/// How one breaker's job ended, for the sweep: the program's words, never the model's.
+pub enum Outcome {
+    /// a break judged on the jig: "caught" or "survived", the test's own line, and
+    /// the run's folder, which keeps break.diff and fixed/, the break's files
+    Judged { how: String, line: String, dir: PathBuf },
+    /// the breaker handed in no break that was judged
+    NoVerdict(String),
+    /// the test was not green on the jig, so there was nothing to break; its line
+    NotGreen(String),
+    /// the jig, the repo or the job could not be used: the sweep stops here
+    CannotRun(String),
+}
+
 /// Runs the job; 0 a verdict (caught or survived), 1 none, 2 cannot run here.
 pub fn run(jobpath: &str) -> i32 {
+    match read_job(jobpath) {
+        Ok(j) => run_job(&j).0,
+        Err(why) => {
+            eprintln!("tester: job {jobpath}: {why}");
+            2
+        }
+    }
+}
+
+/// One breaker on one job: the exit code run gives, and how it ended.
+pub fn run_job(j: &Job) -> (i32, Outcome) {
     let start = Instant::now();
     let quiet = std::env::var_os("AGENT_QUIET").is_some();
-    let j = match read_job(jobpath) {
-        Ok(j) => j,
-        Err(why) => {
-            eprintln!("agent: job {jobpath}: {why}");
-            return 2;
-        }
+    let cannot = |why: String| {
+        eprintln!("tester: {why}");
+        (2, Outcome::CannotRun(why))
     };
     let repo = absolute(&std::env::var("AGENT_REPO").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| ".".into()));
     let out = absolute(&std::env::var("AGENT_OUT").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| "out/agent".into()));
@@ -364,10 +389,7 @@ pub fn run(jobpath: &str) -> i32 {
     let base = dir.join("base");
     let (system, print) = match prompts::load(&repo.join("prompts"), &j.prompt) {
         Ok(p) => p,
-        Err(why) => {
-            eprintln!("agent: {why}");
-            return 2;
-        }
+        Err(why) => return cannot(why),
     };
     let recorded = format!("ollama:{}", j.model);
     let runs = Runs::new(&repo);
@@ -382,17 +404,14 @@ pub fn run(jobpath: &str) -> i32 {
         .map(|s| s.success())
         .unwrap_or(false);
     if !copied {
-        eprintln!("agent: could not copy the repo at {}", j.at);
-        return 2;
+        return cannot(format!("could not copy the repo at {}", j.at));
     }
     let test_file = base.join(format!("tests/{}.toml", j.test));
     let (Some(code), Some(binds)) = (field(&test_file, "code"), field(&test_file, "binds")) else {
-        eprintln!("agent: no test {} at {}", j.test, j.at);
-        return 2;
+        return cannot(format!("no test {} at {}", j.test, j.at));
     };
     let Some(home) = ["pool", "lifted"].iter().map(|d| format!("{d}/{}/", j.part)).find(|d| base.join(d).is_dir()) else {
-        eprintln!("agent: no part {} under pool/ or lifted/ at {}", j.part, j.at);
-        return 2;
+        return cannot(format!("no part {} under pool/ or lifted/ at {}", j.part, j.at));
     };
     let clause = field(&base.join(format!("specs/{}.toml", binds.trim_start_matches("SPEC."))), "clause").unwrap_or_else(|| format!("(no clause found for {binds})"));
 
@@ -401,16 +420,14 @@ pub fn run(jobpath: &str) -> i32 {
     say(quiet, &format!("running {} on the jig at {}, to see that it is green", j.test, j.at));
     let before = match jig.run(&j.at, &j.test, None) {
         Ok(b) => b,
-        Err(why) => {
-            eprintln!("agent: {why}");
-            return 2;
-        }
+        Err(why) => return cannot(why),
     };
     let own = judge::lines_of(&before, std::slice::from_ref(&code));
     let Some(green) = own.iter().find(|l| l.trim_start().starts_with("PASS  ")).filter(|_| !own.iter().any(|l| l.trim_start().starts_with("FAIL  "))) else {
-        eprintln!("agent: {code} is not green at {}: nothing to break ({})", j.at, own.first().map(String::as_str).unwrap_or("it printed no line"));
+        let line = own.first().map(|l| l.trim_start().to_string()).unwrap_or_else(|| "it printed no line".into());
+        eprintln!("tester: {code} is not green at {}: nothing to break ({line})", j.at);
         let _ = fs::remove_dir_all(&dir);
-        return 2;
+        return (2, Outcome::NotGreen(line));
     };
     let _ = fs::write(dir.join("before.txt"), &before);
     let first = format!(
@@ -432,7 +449,7 @@ pub fn run(jobpath: &str) -> i32 {
         cache: false,
     };
     let mut b = Breaker {
-        j: &j,
+        j,
         dir: dir.clone(),
         base: base.clone(),
         work,
@@ -456,7 +473,7 @@ pub fn run(jobpath: &str) -> i32 {
     };
     say(quiet, &format!("handing {} of {} to {}, {} calls, to break", j.test, j.part, j.model, j.max_turns));
     let r = react::run(&m, None, &system, &first, j.max_turns as u32, &mut b);
-    let (ended, why, cannot) = match &r.ended {
+    let (ended, why, unreachable) = match &r.ended {
         Ended::Finished(how, why) => (how.clone(), why.clone(), false),
         Ended::Turns => ("turns".into(), format!("more than {} calls", j.max_turns), false),
         Ended::Room => ("room".into(), format!("the conversation outgrew the model's context ({} tokens) on call {}", j.num_ctx, r.calls), false),
@@ -465,16 +482,15 @@ pub fn run(jobpath: &str) -> i32 {
         Ended::Error(why) => ("error".into(), format!("call {}: {why}", r.calls), false),
         Ended::Halted(how, why) => (how.clone(), why.clone(), false),
     };
-    if cannot {
-        eprintln!("agent: {why}");
-        return 2;
+    if unreachable {
+        return cannot(why);
     }
     let _ = fs::write(dir.join("transcript.json"), serde_json::to_string_pretty(&json!({"system": system, "messages": r.messages})).unwrap_or_default());
     let seconds = start.elapsed().as_secs();
     let run_toml = format!(
         "bench        = \"agent\"\nkind         = \"break\"\njob          = {}\ntest         = {}\npart         = {}\nat           = \"{}\"\ntry          = {}\nmodel        = {}\nnum_ctx      = {}\nprompt       = \"{}\"\nprompt_print = \"{}\"\nresult       = \"{}\"\nended        = \"{}\"\nwhy          = {}\nsaid         = {}\nbreaker_said = {}\ncalls        = {}\nbreaks_run   = {}\nrefused      = {}\nno_builds    = {}\nlines        = {}\nmax_lines    = {}\ntokens_in    = {}\ntokens_out   = {}\npeak_context = {}\nfolded_chars = {}\nseconds      = {}\n",
-        note::toml_string(&j.job, 64), note::toml_string(&j.test, 128), note::toml_string(&j.part, 128), j.at, j.try_, note::toml_string(&recorded, 160), j.num_ctx, j.prompt, print,
-        b.result, ended, note::toml_string(&why, 500), note::toml_string(&b.said, 400), note::toml_string(&b.breaker_said, 400), r.calls, b.hand, b.refused, b.no_builds, b.lines, j.max_lines,
+        toml_string(&j.job, 64), toml_string(&j.test, 128), toml_string(&j.part, 128), j.at, j.try_, toml_string(&recorded, 160), j.num_ctx, j.prompt, print,
+        b.result, ended, toml_string(&why, 500), toml_string(&b.said, 400), toml_string(&b.breaker_said, 400), r.calls, b.hand, b.refused, b.no_builds, b.lines, j.max_lines,
         r.tokens_in, r.tokens_out, r.peak, b.folded, seconds
     );
     let _ = fs::write(dir.join("run.toml"), run_toml);
@@ -487,17 +503,23 @@ pub fn run(jobpath: &str) -> i32 {
     let sitting = std::env::var("AGENT_SITTING").ok().filter(|s| !s.is_empty() && plain(s, "._-"));
     // runs/ knows caught and survived; a job with no verdict is a fail there, and says how it ended
     let recorded_as = if b.result == "none" { "fail" } else { b.result.as_str() };
-    if let Err(e) = runs.record(&item, &recorded, j.try_, r.tokens_in, r.tokens_out, recorded_as, b.lines, &dir.join("transcript.json"), &output, &j.at, &print, sitting.as_deref(), r.peak, &ended, "", r.calls as u64, seconds) {
-        eprintln!("agent: the run could not be recorded in runs/ ({e}); its files are in {}", dir.display());
-        return 1;
-    }
+    let recorded_ok = match runs.record(&item, &recorded, j.try_, r.tokens_in, r.tokens_out, recorded_as, b.lines, &dir.join("transcript.json"), &output, &j.at, &print, sitting.as_deref(), r.peak, &ended, "", r.calls as u64, seconds) {
+        Ok(_) => true,
+        Err(e) => {
+            // the verdict stands; the record is what is missing, and the exit says so
+            eprintln!("tester: the run could not be recorded in runs/ ({e}); its files are in {}", dir.display());
+            false
+        }
+    };
     println!(
         "break {} of {}, try {}, {} at {}: {}{}; ended: {ended}; {} run on the jig, {} refused, {} did not build; {} line(s); {} calls",
         j.test, j.part, j.try_, j.prompt, j.at, b.result, if b.said.is_empty() { String::new() } else { format!(" ({})", runtime::model::cut(&b.said, 160)) }, b.hand, b.refused, b.no_builds, b.lines, r.calls
     );
     match b.result.as_str() {
-        "caught" | "survived" => 0,
-        _ if b.jig_down.is_some() => 2,
-        _ => 1,
+        "caught" | "survived" => (if recorded_ok { 0 } else { 1 }, Outcome::Judged { how: b.result.clone(), line: b.said.trim_start().to_string(), dir }),
+        _ => match b.jig_down {
+            Some(why) => (2, Outcome::CannotRun(why)),
+            None => (1, Outcome::NoVerdict(format!("ended: {ended}"))),
+        },
     }
 }

@@ -24,19 +24,15 @@
 //!
 //! Exit 0 done, 1 failed or not a pass, 2 asked wrongly or cannot run here.
 
-mod brk;
 mod build;
 mod direct;
 mod friend;
-mod judge;
 mod lift;
-mod look;
 mod note;
 mod plan;
-mod record;
 mod stuck;
-mod util;
 
+use jigside::{judge, look, record, util};
 use runtime::model::{self, Model};
 use serde_json::Value;
 use std::io::Read;
@@ -196,7 +192,6 @@ fn main() {
         Some("plan") => cmd_plan(rest),
         Some("chat") => cmd_chat(rest),
         Some("build") if rest.len() == 1 => build::run(&rest[0]),
-        Some("break") if rest.len() == 1 => brk::run(&rest[0]),
         Some("direct") if rest.len() == 1 => direct::run(&rest[0]),
         Some("count") => cmd_count(rest),
         Some("estimate") => cmd_estimate(rest),

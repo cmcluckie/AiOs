@@ -1,0 +1,10 @@
+code       = "TST.tester.sweep@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.tester.3@1"
+red_when   = "with saved replies and a toy jig, a sweep of four tests does not write CAUGHT for a break its test went red on, HOLE for a break no test caught, NOT-GREEN for a red test and NOT-A-PART for a test of a tool, the last two without a call to the model or the breaker; a break its own test missed and another test caught is not ELSEWHERE naming that test; a test that was red before the break is named as the one that caught it; a judged break is not kept as a diff; a second sweep runs a test already in the tally again or calls the model; a sweep whose jig goes away writes a line for the test it could not run, or carries on; or a word of the model's is a verdict in the tally"
+timeout_ms = 180000
+isolates   = "TOOL.tester@1"
+runner     = "jig/test cmd sh tests/programs/agent.sh sweep"
+mutations  = 7

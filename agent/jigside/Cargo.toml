@@ -1,0 +1,12 @@
+[package]
+name = "jigside"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# What the mechanic and the tester both need of the jig and the repo (findings 0080).
+
+[dependencies]
+runtime = { version = "0.1.0", path = "../runtime" }
+toml = "1.1.8"

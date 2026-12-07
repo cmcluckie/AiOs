@@ -107,8 +107,10 @@ transport 131, money 84, prompts 59, lib 7), the program 2775 (build 619, direct
 stuck 58, util 7).  Built
 with warnings as errors; `sh agent/make` in WSL builds out/agent/agent.
 
-## The breaker (added 2026-11-30, findings 0077)
-`agent break JOB` is a builder pointed the other way (agent/mechanic/src/brk.rs,
+## The breaker (added 2026-11-30, findings 0077; moved to the tester's program 2026-12-05, findings 0080)
+Since findings 0080 this is `tester break JOB`, in the tester's own program
+(agent/tester/src/brk.rs), described in index/tool/tester@1.as-built.md; what
+follows is unchanged.  `agent break JOB` was a builder pointed the other way (then agent/mechanic/src/brk.rs,
 prompts/breaker@1.txt).  The job names one part and one test of it.  The
 program copies the repo at the job's commit twice, runs that one test on the
 jig, and refuses the job before any call unless the test's own line is PASS.
