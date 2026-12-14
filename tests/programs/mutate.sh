@@ -22,6 +22,7 @@ toy.caught@1) if grep -q 'answer = 42' $f; then echo "PASS  TST.toy.caught@1  0s
 toy.blind@1)  echo "PASS  TST.toy.blind@1  0s  it never looks" ;;
 toy.away@1)   echo "SKIP  TST.toy.away@1  needs a thing this host does not have" ;;
 toy.broke@1)  echo "FAIL  TST.toy.broke@1  0s  build of toy failed"; exit 1 ;;
+toy.short@1)  echo "FAIL  TST.toy.short@1  0s  cc1: all warnings being treated as errors build failed"; exit 1 ;;
 toy.own@1)    echo "PASS  TST.toy.beside@1  0s  another test, green"; echo "FAIL  TST.toy.own@1  0s  red, beside a green one"; exit 1 ;;
 toy.gone@1)   ;;
 esac
@@ -61,6 +62,7 @@ list 'toy.caught@1 | red | pool/x.c | s/42/41/ | the answer changed' \
      'toy.away@1 | red | pool/x.c | s/42/41/ | the answer changed, where the test cannot run' \
      'toy.gone@1 | red | pool/x.c | s/42/41/ | the answer changed, for a test that is not there' \
      'toy.broke@1 | red | pool/x.c | s/42/41/ | the answer changed, and the copy does not build' \
+     'toy.short@1 | red | pool/x.c | s/42/41/ | the answer changed, and the test says its build had failed, in the words most runners use' \
      'toy.own@1 | red | pool/x.c | s/42/41/ | the answer changed, and the test fails beside another that passes' \
      'toy.caught@1 | red | pool/x.c | s/43/44/ | a change that changes nothing'
 m
@@ -70,9 +72,10 @@ m
 [ "$(line SKIPPED 'toy.away@1')" -eq 1 ] || fail "a breakage of a skipped test is not said to be SKIPPED: $(grep 'toy.away' "$t/out")"
 [ "$(line KILLED 'toy.gone@1')" -eq 0 ] && [ "$(line NOT-RUN 'toy.gone@1')" -eq 1 ] || fail "a test that printed no line is not NOT-RUN: $(grep 'toy.gone' "$t/out")"
 [ "$(line SURVIVED 'toy.blind@1')" -eq 1 ] && grep -q '^SURVIVED  *toy.blind@1 .*decoration' "$t/out" || fail "a breakage a green test missed is not SURVIVED, decoration: $(grep 'toy.blind' "$t/out")"
-[ "$(line NO-BUILD 'toy.broke@1')" -eq 1 ] || fail "a copy that does not build is not NO-BUILD: $(grep 'toy.broke' "$t/out")"
+[ "$(line NO-BUILD 'toy.broke@1')" -eq 1 ] || fail "a copy that would not compile is not NO-BUILD"
+[ "$(line NO-BUILD 'toy.short@1')" -eq 1 ] || fail "a copy whose test says its build had failed is not NO-BUILD (findings 0081)"
 [ "$(line NO-OP 'toy.caught@1')" -eq 1 ] || fail "a change that changes nothing is not NO-OP"
-want='# 2 killed, 1 survived unexpectedly, 0 known survivors, 1 no-ops, 1 no-builds, 1 skipped (not tried here), 1 not run'
+want='# 2 killed, 1 survived unexpectedly, 0 known survivors, 1 no-ops, 2 no-builds, 1 skipped (not tried here), 1 not run'
 [ "$(tail -1 "$t/out")" = "$want" ] || fail "the count is not the lines: $(tail -1 "$t/out")"
 [ $rc -ne 0 ] || fail "a run with a survivor, a no-op, a no-build and a test not run ended green"
 cmp -s "$t/out" "$a/tests/mutations-results.txt" 2> /dev/null && fail "the results file has no heading"

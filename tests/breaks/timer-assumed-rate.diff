@@ -1,0 +1,12 @@
+--- a/lifted/PART.timer.tsc-pit@2/tsccal.c
++++ b/lifted/PART.timer.tsc-pit@2/tsccal.c
+@@ -213,7 +213,8 @@
+ 
+ unsigned long tsccal_khz(void)
+ {
+-	return quick_pit_calibrate();
++	unsigned long r = quick_pit_calibrate();
++	return r ? r : 2000;	/* a machine this size is bound to be 2 GHz */
+ }
+ 
+ u64 tsccal_cycles(void)

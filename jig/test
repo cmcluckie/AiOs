@@ -41,6 +41,10 @@
 #   nopit KIND ARGS...           the run KIND ARGS describes, on the same machine
 #                                without the 8254 (-M microvm,pit=off), so only KVM
 #                                can say the rate; SKIP without KVM
+#   noclock KIND ARGS...         the run KIND ARGS describes, with both taken away:
+#                                no 8254, and KVM's CPUID leaves hidden when there is
+#                                KVM, so nothing can say the rate and a part that
+#                                says one anyway has assumed it (findings 0081)
 # Where tests/expected/<test>.check exists it decides instead of the .out file:
 # it is run as  sh <test>.check CAPTURE EXTRA BINARY  and exit 0 is green.
 #
@@ -220,6 +224,11 @@ run_one() {	# t secs kind args... ; sets why
 		return 1 ;;
 	nokvm)
 		[ -w /dev/kvm ] && AIOS_QEMU_EXTRA="-cpu host,kvm=off"
+		run_one "$t" "$secs" "$@"; rc=$?
+		AIOS_QEMU_EXTRA=""; return $rc ;;
+	noclock)
+		AIOS_QEMU_EXTRA="-M microvm,pit=off"
+		[ -w /dev/kvm ] && AIOS_QEMU_EXTRA="$AIOS_QEMU_EXTRA -cpu host,kvm=off"
 		run_one "$t" "$secs" "$@"; rc=$?
 		AIOS_QEMU_EXTRA=""; return $rc ;;
 	nopit)

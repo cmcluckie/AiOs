@@ -1,0 +1,12 @@
+# TST.timer.unmeasured@1, run by jig/test as: sh this STAMPED-CAPTURE SECONDS
+# SPEC.timer.1@1: the part reports 0 when the measurement cannot be trusted, and
+# never assumes a rate.  Here nothing can measure it: no 8254 and no KVM to ask.
+# So the ms door must stay at 0, and the probe prints one line, "0" (findings
+# 0034).  A door that moves was given a rate nobody measured.  Until this test the
+# failure path was tested by nobody: a breaker made the part answer 2000 kHz when
+# its measurement failed, and every test stayed green (findings 0081).
+[ -s "$1" ] || { echo "the machine printed nothing in its ${2:-?} seconds: it died or hung before the program's first line"; exit 1; }
+moved=$(grep -m1 ' [1-9][0-9]*$' "$1" | cut -d' ' -f2)
+[ -z "$moved" ] || { echo "the door moved to $moved ms with nothing to measure the counter against: a rate was assumed"; exit 1; }
+grep -q ' 0$' "$1" || { echo "the probe never said the door's 0: $(head -c 120 "$1" | tr '\n' ' ')"; exit 1; }
+echo "nothing to measure against: the door said 0 for ${2:-?} s"

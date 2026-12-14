@@ -257,7 +257,7 @@ impl Breaker<'_> {
         let own = judge::lines_of(&after, std::slice::from_ref(&self.code));
         let line = own.first().cloned().unwrap_or_default();
         let word = line.trim_start().split("  ").next().unwrap_or("").to_string();
-        if word == "FAIL" && (line.contains("does not build") || (line.contains("build of ") && line.contains(" failed"))) {
+        if word == "FAIL" && judge::no_build(&line) {
             // red for the wrong reason: it proves nothing about the test (jig/mutate's NO-BUILD)
             self.no_builds += 1;
             self.put_back();

@@ -61,7 +61,9 @@ while IFS="$tab" read -r t expect file expr what; do
 		printf '%s\n' "NO-OP     $t  $what"; noop=$((noop + 1)); continue
 	fi
 	if (cd "$tmp/copy" && sh jig/test "$t" > "$tmp/out" 2>&1); then :; else
-		if grep -q -e 'build of .* failed' -e 'does not build' "$tmp/out"; then
+		# how the repo's runners say a copy did not build; the breaker reads the
+		# same three (agent/jigside/src/judge.rs, no_build; findings 0081)
+		if grep -q -e 'build of .* failed' -e 'does not build' -e 'build failed' "$tmp/out"; then
 			printf '%s\n' "NO-BUILD  $t  $what"; nobuild=$((nobuild + 1)); continue
 		fi
 	fi

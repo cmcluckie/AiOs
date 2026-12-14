@@ -1,0 +1,11 @@
+id      = "0153"
+date    = 2026-12-07
+kind    = "tests"
+touches = ["jig/mutate", "jig/test", "tests/programs/agent.sh", "tests/programs/mutate.sh", "tests/fixtures/agent/break/werror.json", "tests/mutations.txt", "tests/tester.counts@1.toml", "tests/agent.break@1.toml", "tests/timer.unmeasured@1.toml", "tests/expected/timer.unmeasured@1.check", "tests/breaks/timer-assumed-rate.diff", "findings/0081.md"]
+asked   = "From the first sweep (findings 0081): count \"build failed\" as a copy that did not build, in jig/mutate and in the breaker, with a red test for each first; rephrase two failure messages that were read as build failures; a new runner kind, noclock, and TST.timer.unmeasured@1, binding SPEC.timer.1@1, so a part that assumes a rate when nothing can measure it goes red; keep the breaker's diff under tests/breaks/; the screen's survivor judged equivalent, no test change."
+options = ["take all of it", "take the scorekeeping fix and leave the clock hole open", "change the clock part instead of adding a test"]
+default = "take all of it"
+chose   = "take all of it"
+why     = "Chris, 2026-12-04: when a defect escapes, write the test first.  2026-12-07: \"Yep, I agree with you\" to the list: the false catch fixed test first, the clock hole closed test first, the screen hole judged."
+by      = "KEY.chris@1"
+drafted = "Claude"

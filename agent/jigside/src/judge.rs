@@ -37,7 +37,7 @@ impl Jig {
              git -C \"$HOME/{r}\" archive {at} | tar -xf - -C \"$d\" && rm -rf \"$d/runs\" \"$d/out\" && \
              tar -xf - -C \"$d\" && cd \"$d\" && \
              LINUX=\"$HOME/{r}/../linux\" MUSL=\"$HOME/{r}/../musl\" V7=\"$HOME/{r}/../unix-history-repo\" \
-             BSD=\"$HOME/{r}/../unix-history-repo\" sh jig/test {suite} 2>&1"
+             BSD=\"$HOME/{r}/../unix-history-repo\" PRIMES=\"$HOME/{r}/../Primes\" sh jig/test {suite} 2>&1"
         );
         let mut tar = Command::new("tar");
         match fixed {
@@ -253,4 +253,12 @@ pub fn verdict(before: &str, after: &str, code: &str) -> Verdict {
         shown.join(" ")
     );
     Verdict { pass: false, green, line, newly_red: newly }
+}
+
+/// Whether a test's line says the copy did not build, the way the repo's runners
+/// say it: "does not build", "build of X failed", or "build failed".  jig/mutate
+/// greps for the same three (findings 0081).  A red test on a copy that did not
+/// build proves nothing about the break.
+pub fn no_build(line: &str) -> bool {
+    line.contains("does not build") || line.contains("build failed") || (line.contains("build of ") && line.contains(" failed"))
 }

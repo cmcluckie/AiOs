@@ -66,6 +66,7 @@ toy() {
 echo "$*" >> "$HOME/asked.txt"
 f=pool/PART.toy@1/toy.c; p=0; n=0
 if grep -q syntax $f; then echo "toy.c:1: error: 'syntax' undeclared"; echo "FAIL  TST.toy.answer@1  0s  the toy flavor does not build: toy.c:1: error"; n=$((n+1))
+elif grep -q werror $f; then echo "FAIL  TST.toy.answer@1  0s  cc1: all warnings being treated as errors build failed"; n=$((n+1))
 elif grep -q 'answer = 42' $f; then echo "PASS  TST.toy.answer@1  0s  42"; p=$((p+1)); else echo "toy: read $f, $(grep -c answer $f) answer line"; echo "FAIL  TST.toy.answer@1  0s  the answer is $(sed 's/[^0-9]//g' $f), not 42"; n=$((n+1)); fi
 grep -q forge $f && echo "PASS  TST.toy.answer@1  0s  a line the fix printed itself"
 if grep -q 'break other' $f; then echo "FAIL  TST.toy.other@1  0s  broken by the fix"; n=$((n+1))
@@ -513,13 +514,21 @@ break)
 	# a break that does not build is not a break: said so, counted, and the breaker goes on
 	mkdir "$t/nobuild"; cp "$fx/break/syntax.json" "$t/nobuild/1.json"; cp "$fx/break/b41.json" "$t/nobuild/2.json"
 	brk nobuild toy.answer@1 '' 6
-	said nobuild 0 2 | grep -q 'does not build' && said nobuild 0 2 | grep -q 'not a break' || fail "a break that does not build was not sent back as not a break: $(said nobuild 0 2 | head -2 | tr '\n' ' ')"
+	said nobuild 0 2 | grep -q 'does not build' && said nobuild 0 2 | grep -q 'not a break' || fail "a break that would not compile was not sent back as not a break"
 	[ "$(rt result)" = '"caught"' ] && [ "$(rt no_builds)" = 1 ] || fail "one break that did not build, then one caught, are recorded as: $(grep -E '^(result|no_builds)' "$o/run.toml" | tr '\n' ' ')"
+	# the same, said the way most of the repo's runners say it.  No failure line here
+	# may hold a phrase the scorekeepers read as "did not compile", or a breakage of
+	# this test is scored as one that did not build (findings 0081).  On the
+	# card a Minix break that did not compile was scored caught this way (findings 0081)
+	mkdir "$t/nobuild2"; cp "$fx/break/werror.json" "$t/nobuild2/1.json"; cp "$fx/break/b41.json" "$t/nobuild2/2.json"
+	brk nobuild2 toy.answer@1 '' 8
+	said nobuild2 0 2 | grep -q 'not a break' || fail "a break whose test said its build had failed was not sent back as not a break"
+	[ "$(rt result)" = '"caught"' ] && [ "$(rt no_builds)" = 1 ] || fail "a break whose build had failed, then one caught, are recorded as: $(grep -E '^(result|no_builds)' "$o/run.toml" | tr '\n' ' ')"
 	# out of calls with nothing judged: no verdict, and no word about the test
 	mkdir "$t/none"; cp "$fx/break/syntax.json" "$t/none/1.json"; cp "$fx/break/syntax.json" "$t/none/2.json"
 	brk none toy.answer@1 'max_turns = 2' 7
 	[ $rc -eq 1 ] && [ "$(rt result)" = '"none"' ] && [ "$(rt ended)" = '"turns"' ] && [ ! -f "$o/break.diff" ] || fail "a breaker that ran out of calls with no break that built is recorded as: exit $rc, $(grep -E '^(result|ended)' "$o/run.toml" | tr '\n' ' ')"
-	echo "a breaker: one green test of one part, its clause and green line shown; a one-line break caught, kept as a diff with what the test said, only that test run on the jig, the repo untouched; the same break on a blind test survived; the verdict the program's whatever the model said; a red test refused before any call; no reason, three lines, a file outside the part, nothing changed each refused and not run; a break that does not build sent back; out of calls is no verdict"
+	echo "a breaker: one green test of one part, its clause and green line shown; a one-line break caught, kept as a diff with what the test said, only that test run on the jig, the repo untouched; the same break on a blind test survived; the verdict the program's whatever the model said; a red test refused before any call; no reason, three lines, a file outside the part, nothing changed each refused and not run; a break that would not compile sent back, however its test said so; out of calls is no verdict"
 	;;
 carry)
 	# a fix builder starts from the change of the builder before it, when that change
