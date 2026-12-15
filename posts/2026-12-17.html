@@ -42,6 +42,12 @@ The whole repo: https://github.com/cmcluckie/aios
 <p><strong>When a defect escapes, write the test first, before anybody fixes the code.  An agent can only fix what a red test shows it.</strong></p>
 <p>That's the most important thing I've learned building this.  Everything below is me finding out why.</p>
 <p>This part, the graphics card under my desk tried to break the 17 tests that guard the code I took from Linux.  It found four holes.  One of them made the clock assume 2 GHz.</p>
+<h2>This is where IT gets real</h2>
+<p>Heads up.  The posts are slowing down from here.  Big time.</p>
+<p>I wrote the first batch over a weekend.  Then it was five or six a week.  Now it's down to one a week, if that.</p>
+<p>I'm not losing any momentum.  This is where IT gets real.  The complexity of this thing is getting past my ability to post as much as I used to.</p>
+<p>And if you think I'm writing these all with AI, you're wrong.  I'm doing this in combination with AI.  Every post takes real time from me, and the more complicated they get, the more time each one takes.  So there'll be fewer of them.  That's how much time I put into every one of these.</p>
+<p>You're about to see why.</p>
 <h2>Why nobody can make another Windows</h2>
 <p>I've always been fascinated by one question.  Why can't anybody make another Windows?</p>
 <p>People have tried for a long time.  Wine runs Windows programs on Linux.  ReactOS has been trying to be a free Windows since the late nineties, about thirty years now, and it's still called alpha.  Its newest release is 0.4.16.  Some programs run beautifully on it.  Some fall over on launch.</p>
@@ -91,7 +97,7 @@ The whole repo: https://github.com/cmcluckie/aios
 <h2>What I'm taking away</h2>
 <p>The 2 GHz hole is the whole lesson in one.  The code was right.  The test was missing.  Had an agent been asked to "fix the clock," it would have had nothing to fix.  The fix was a test.</p>
 <p>An agent can only fix what a red test shows it.  And a test can only show it what somebody wrote down.  Linus keeps his promise about old behaviour by hand: break a user, and your change gets reverted.  I'd rather keep mine with a test that goes red before anybody touches the code.</p>
-<p>Next part is the last of this series.  The two open holes get closed, test first.  The tester gets finished, version one.  And we find out what an agent does when two written-down reasons disagree.</p>
+<p>Next part is the last of this three-part series.  The two open holes get closed, test first.  The tester gets finished, version one.  And we find out what an agent does when two written-down reasons disagree.</p>
 <p>Come along!</p>
 <h2>Read along</h2>
 <ol><li><a href="https://github.com/cmcluckie/aios/blob/main/findings/0081.md">findings/0081.md</a>.  The first sweep: the catch that wasn't, the 2 GHz hole, and the hole nobody can see.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/breaks/timer-assumed-rate.diff">tests/breaks/timer-assumed-rate.diff</a>.  The 3090's two lines, exactly as it handed them in.  Read the comment.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/expected/timer.unmeasured%401.check">tests/expected/timer.unmeasured@1.check</a>.  The new test's check.  Twelve lines.  It only asks one thing: did the clock stay at 0 when nothing could measure it?</li><li><a href="https://github.com/cmcluckie/aios/blob/main/findings/0082.md">findings/0082.md</a>.  The second pass, where the 3090 got past the new test.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/agent/tester/src/sweep.rs">agent/tester/src/sweep.rs</a>.  The sweep.  Look for the words it writes in the tally: every one is the program's, none is the model's.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/findings/0080.md">findings/0080.md</a>.  The tester getting its own program, and the scorekeeper judging one breakage with the last one still compiled in.</li></ol>

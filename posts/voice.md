@@ -49,9 +49,10 @@ CLAUDE.md, under The series.
   that went red is the hero, not an embarrassment.
 - **Pushes back on hype, including his own.**  If it isn't Linux, or isn't
   first, or isn't finished, he says so before the comments do.
-- **Mild language only on LinkedIn.**  He swears in conversation; in a post a
-  "hell" or a "damn" at most, and not every post.  The articles can be a
-  touch looser.
+- **No swears in print.**  He swears in conversation; the posts and the
+  articles don't.  Where he says one, imply it: "This is where IT gets real"
+  (Chris, 2026-12-14, of "shit gets real": "No swears.  Imply the swear with
+  IT").  A "hell" or a "damn" at most, and not every post.
 
 ## Words and habits that are his
 
