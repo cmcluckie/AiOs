@@ -35,6 +35,7 @@ Each file holds the short post, the title and the full article.
 | 23 | 2026-12-08 | [One number](posts/2026-12-08.html) |
 | 24 | 2026-12-10 | [Is that cheating?](posts/2026-12-10.html) |
 | 25 | 2026-12-15 | [Two got past](posts/2026-12-15.html) |
+| 26 | 2026-12-17 | [It assumed 2 GHz](posts/2026-12-17.html) |
 
 ![AiOs: the nucleus at the centre, the agents that build and guard it around it, and the jig underneath](docs/aios-components.png)
 

@@ -1,0 +1,132 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>The Evolution of Quality Control, 2 of 3: It assumed 2 GHz</title>
+<style>
+body{max-width:760px;margin:32px auto;padding:0 16px;font-family:Georgia,serif;font-size:18px;line-height:1.6;color:#222;background:#fff}
+section{border:1px solid #ddd;border-radius:10px;padding:0 20px 12px;margin:0 0 28px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:0 -20px 12px;padding:8px 20px;background:#f4f3ef;border-bottom:1px solid #ddd;border-radius:10px 10px 0 0;font:600 14px system-ui,sans-serif;color:#555;user-select:none}
+button{font:600 14px system-ui,sans-serif;padding:6px 16px;border-radius:16px;border:1px solid #0a66c2;background:#0a66c2;color:#fff;cursor:pointer}
+button.done{background:#fff;color:#0a66c2}
+.text{white-space:pre-wrap;font-family:system-ui,sans-serif;font-size:15px}
+.img{font:14px system-ui,sans-serif;color:#555}
+</style></head><body>
+<section id="post">
+<div class="bar"><span>1. Post</span><button onclick="copyText('post-body',this)">Copy</button></div>
+<div id="post-body" class="text">
+AiOs, part 26 (Kernel code: 1102 lines). "An agent can only fix what a red test shows it."...
+
+I've always wondered why nobody can make another Windows.  ReactOS has been trying for about thirty years and it's still alpha.  The reason: thousands of programs depend on Windows' bugs, so you have to find the bugs and copy them too.
+
+I'd never heard of anything like that in Linux.  So I asked Claude.  It told me Linus's rule: "We don't cause regressions."  If a program worked yesterday, a kernel change that breaks it gets reverted, even when the old behaviour was a bug.  That scared me, because every piece I lift from Linux brings its promises with it.
+
+So I turned the graphics card under my desk, an RTX 3090, loose on the 17 tests that guard the code I took from Linux.  Its job: break the code and see if the tests notice.
+
+The best one: it made the clock assume 2 GHz when it couldn't measure.  Its comment said "a machine this size is bound to be 2 GHz."  Every test stayed green.  The test got written first, and it went red.  Then the 3090 found the hole next door.
+
+Write the test before you touch the code.  Every time.
+
+The holes it found: https://github.com/cmcluckie/aios/blob/main/findings/0081.md
+The clock hole closed, test first: https://github.com/cmcluckie/aios/commit/ef2512e
+The whole repo: https://github.com/cmcluckie/aios
+
+#AiOs
+</div>
+</section>
+<section id="title">
+<div class="bar"><span>2. Title</span><button onclick="copyText('title-body',this)">Copy</button></div>
+<div id="title-body"><h1>The Evolution of Quality Control, 2 of 3: It assumed 2 GHz</h1></div>
+</section>
+<section id="article">
+<div class="bar"><span>3. Article</span><button onclick="copyRich('article-body',this)">Copy</button></div>
+<div id="article-body">
+<p><em>The story behind AiOs, part 26.</em></p>
+<p><strong>When a defect escapes, write the test first, before anybody fixes the code.  An agent can only fix what a red test shows it.</strong></p>
+<p>That's the most important thing I've learned building this.  Everything below is me finding out why.</p>
+<p>This part, the graphics card under my desk tried to break the 17 tests that guard the code I took from Linux.  It found four holes.  One of them made the clock assume 2 GHz.</p>
+<h2>Why nobody can make another Windows</h2>
+<p>I've always been fascinated by one question.  Why can't anybody make another Windows?</p>
+<p>People have tried for a long time.  Wine runs Windows programs on Linux.  ReactOS has been trying to be a free Windows since the late nineties, about thirty years now, and it's still called alpha.  Its newest release is 0.4.16.  Some programs run beautifully on it.  Some fall over on launch.</p>
+<p>And the reason isn't that those folks can't write an operating system.  They clearly can.  It's that so much of Windows was never written down.  Big parts of how it behaves aren't documented anywhere.  Worse, thousands of programs depend on Windows' bugs.  The weird thing a function does when you hand it a bad value.  The order things happen in that nobody promised.  So to run those programs, you don't just have to build Windows.  You have to find its bugs, one by one, and build those too.</p>
+<p>That's a big part of why I care so much about testing, and about core pieces of software behaving the same way every time.  If you write down what a thing does, and you check it, that kind of mess never gets a chance to pile up.</p>
+<p>And honestly, it worries me about AiOs.  I'm building something new out of borrowed parts.  It might cause more compatibility problems than it ever solves.  I'd bet macOS has the same kind of history under the hood, and anything else with an API that people have leaned on for years.  I don't think anybody can solve that in the state software is in today.</p>
+<h2>I'd never heard of it in Linux</h2>
+<p>Here's the funny part.  It's almost naive to think the same thing doesn't exist inside Linux.  But I'd never heard of anything like it in the Linux core.  So I asked Claude.</p>
+<p>Claude told me about Linus's rule.  The kernel's own documentation calls it the first rule of Linux kernel development: "We don't cause regressions."  And Linus put it about as plainly as a person can, in 2017: "If you break existing user space setups THAT IS A REGRESSION."</p>
+<p>In other words: if a program worked yesterday, a kernel change that breaks it gets reverted.  Even when the old behaviour was a bug.  Even when the fix is right.</p>
+<p>I think that's absolutely fascinating, that he has that rule.  It also scared the hell out of me even more.  Because AiOs runs real Linux programs now, through Linux's own system call numbers.  That doorway is exactly what Linus's promise covers.  The insides of the kernel change all the time; what a program can see through that doorway doesn't.  So whatever those programs lean on, I've signed up for.  Whether anybody wrote it down or not.</p>
+<h2>Why don't you just read a book?</h2>
+<p>On part 1, somebody in the comments asked me why I didn't just read a good operating system book.</p>
+<p>This is why.  This is exactly why the project matters to me.  I never would have learned this reading an operating system book.  Windows' bugs, a thirty-year project still chasing them, a rule at the top of Linux that says old behaviour is sacred.  I learned all of that because I'm building the thing and it keeps asking me questions.</p>
+<p>And it's what brings me back to the bold line at the top.  If old behaviour is a promise, then the promise has to be written down somewhere a machine can check.  That's a test.  And when something gets past it, you fix the test before you touch the code, or the next fix breaks a promise nobody can see.</p>
+<h2>The sweep</h2>
+<p>Last part, the graphics card under my desk, an RTX 3090, got a new job.  Break things.  It takes one passing test, changes a line or two of the code that test guards, and then a program, not the AI, checks whether the test noticed.  Two of five got past.</p>
+<p>This time I wanted it to go after the rest, on its own.  So Claude built the sweep.  You hand it a list of tests.  It runs the breaker on each one, one break per test, and writes one line per test as it goes: caught, a hole, no break, or couldn't run.  If a break gets past its own test, the sweep doesn't call it a hole yet.  It runs the whole suite with the break in first, because another test might catch it.  Every break is kept.  If it stops halfway, you run it again and it picks up where it left off.</p>
+<p>Claude also moved the breaker out into a program of its own, away from the code that fixes things.  My design always said the thing that tests should be independent of the thing that fixes.  It just hadn't been built that way yet.  And this is the first agent in my original design, the tester, the one I said to build first.</p>
+<p>Then I pointed it at the seventeen tests that guard the code I took from Linux.  The serial port.  The clocks.  The Minix filesystem, the simple one out of the textbook.  The disk, the interrupt controller, the screen.  Linux's code arrives with no spec and no tests of ours.  Claude and I write both before it gets in.  So these seventeen are ours, and I wanted to know if they were any good.</p>
+<p>It ran an hour and nineteen minutes.  Most breaks took the 3090 a minute or two.</p>
+<h2>Seventeen tests</h2>
+<p>Here's how it came out, after a person read every line of it:</p>
+<ul><li>11 caught by their own test.</li><li>1 caught by a different test.  The breaker made a new file's size come out as 0.  The filesystem test missed it.  The sort program's test, which reads the file back, didn't.  That's exactly why the sweep runs the whole suite before calling anything a hole.</li><li>3 holes.</li><li>1 where the 3090 used all its tries and never handed in a break.</li><li>1 that couldn't run inside the breaker's copy.  Still working out why.</li></ul>
+<p>The first pass said 12 caught by their own test.  It was wrong by one.</p>
+<h2>The catch that wasn't</h2>
+<p>One of those twelve was the 3090 breaking the Minix code so badly that it didn't compile.  The test went red, so the sweep called it caught.  But a test going red because the code won't build proves nothing about the test.</p>
+<p>The breaker knew that.  It just didn't recognise the words.  It listened for "does not build."  Most of my test scripts say "build failed."  And the tool that replays deliberate breakages on the jig, the test machine, had the very same blind spot.  So some of the counts it has given me may have these in them, and I won't know how many until I run it all again.</p>
+<p>That's the fourth time in two weeks that the thing doing the scoring was the thing that was wrong.  Not the kernel.  The scorekeeping.  Fixed the same way every time.  A test that goes red on the scorekeeper's mistake first.  Then the fix.</p>
+<p>Run again for real, that Minix break turned into one of the holes.</p>
+<h2>It assumed 2 GHz</h2>
+<p>This is the hole I love.</p>
+<p>When AiOs boots, it has to work out how fast the processor's clock ticks.  It measures it against an old timer chip, the 8254, the way Linux does.  And the rule I signed back in part 9 (every rule in this project carries my signing key) says: if it can't trust the measurement, it says 0.  It never assumes a rate.</p>
+<p>The 3090 changed two lines.  If the measurement fails, answer 2000 instead.  Its comment in the code: "a machine this size is bound to be 2 GHz."</p>
+<p>Every test stayed green.  The whole suite.  Because every test of the clock runs on a machine where the measurement works.  Nobody had ever tested the failure.</p>
+<p>So, test first.  Claude wrote a new one: boot the machine with the timer chip taken away, and with the virtual machine's own clock hidden, so nothing at all can say how fast the processor runs.  The clock has to stay at 0.  Green on the real code.  Then Claude put the 3090's break back in.  Red: "the door moved to 930 ms with nothing to measure the counter against: a rate was assumed."  (The door is the old name for a system call around here; the test still says it.)</p>
+<p>The kernel code didn't change by a line.  Only the test.</p>
+<p>Then I ran the breaker against the new test.  And it got past it.  Again.</p>
+<p>The measurement can fail more than one way.  My new test covered "there's no timer chip."  The 3090 went after "the timer chip is there but the reading is too noisy to trust," and made that path answer 1 instead of 0.  With no chip in the machine, the test never gets near that path.  Green.</p>
+<p>I fixed one hole, and it walked straight into the one next door.  Honestly, that's the best thing it could have done.</p>
+<h2>A hole nobody can see</h2>
+<p>The other two holes taught me something different.</p>
+<p>On the screen, the 3090 changed the row the cursor starts on.  It explained, very confidently, that the first line would be lost.  The test stayed green, and the sweep called it a hole.  It isn't one.  The start-up code wipes the screen and puts the cursor back at the top before anything is ever written.  The starting row never matters.  Nothing can see it, so the test is right to pass.</p>
+<p>The sweep can't tell that apart from a real hole.  A person had to go and read the start-up code.</p>
+<p>The Minix hole is real.  The break makes "free the old blocks" stop one short.  The file still loads back byte for byte, and the disk checker still says clean.  But an old block stays attached to the file, past the end of it, never given back.  The rule says the old blocks get freed.  The test never looks.  That's the Windows problem in miniature: a behaviour nobody checked, quietly becoming the way it works.</p>
+<p>So the count is four holes.  One closed, test first.  One the 3090 found next door to it, still open.  One that isn't a hole at all.  One that's real and waiting.  A program found all four.  It took a person to know which was which.</p>
+<h2>What I'm taking away</h2>
+<p>The 2 GHz hole is the whole lesson in one.  The code was right.  The test was missing.  Had an agent been asked to "fix the clock," it would have had nothing to fix.  The fix was a test.</p>
+<p>An agent can only fix what a red test shows it.  And a test can only show it what somebody wrote down.  Linus keeps his promise about old behaviour by hand: break a user, and your change gets reverted.  I'd rather keep mine with a test that goes red before anybody touches the code.</p>
+<p>Next part is the last of this series.  The two open holes get closed, test first.  The tester gets finished, version one.  And we find out what an agent does when two written-down reasons disagree.</p>
+<p>Come along!</p>
+<h2>Read along</h2>
+<ol><li><a href="https://github.com/cmcluckie/aios/blob/main/findings/0081.md">findings/0081.md</a>.  The first sweep: the catch that wasn't, the 2 GHz hole, and the hole nobody can see.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/breaks/timer-assumed-rate.diff">tests/breaks/timer-assumed-rate.diff</a>.  The 3090's two lines, exactly as it handed them in.  Read the comment.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/expected/timer.unmeasured%401.check">tests/expected/timer.unmeasured@1.check</a>.  The new test's check.  Twelve lines.  It only asks one thing: did the clock stay at 0 when nothing could measure it?</li><li><a href="https://github.com/cmcluckie/aios/blob/main/findings/0082.md">findings/0082.md</a>.  The second pass, where the 3090 got past the new test.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/agent/tester/src/sweep.rs">agent/tester/src/sweep.rs</a>.  The sweep.  Look for the words it writes in the tally: every one is the program's, none is the model's.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/findings/0080.md">findings/0080.md</a>.  The tester getting its own program, and the scorekeeper judging one breakage with the last one still compiled in.</li></ol>
+<h2>Try this</h2>
+<p>Be the 3090.  From the repo, on Linux with gcc (32-bit support) and QEMU: <code>sh jig/test timer.unmeasured</code>.  It boots with nothing to measure the clock against and says "nothing to measure against: the door said 0 for 5 s."  Now <code>git apply tests/breaks/timer-assumed-rate.diff</code> and run it again.  Red: the door moves, because the part assumed a rate.  <code>git checkout lifted</code> to put it back.  Claude ran both under software emulation.  Then try the hole the 3090 found next: change the <code>return 0;</code> after the error check in <code>quick_pit_calibrate</code> to <code>return 1;</code>.  The test stays green.  If you can write the test that catches it, tell me.</p>
+<h2>As built</h2>
+<ul><li><a href="https://github.com/cmcluckie/aios/blob/main/index/tool/tester%401.as-built.md">TOOL.tester@1</a>: the tester, now with its own program, the breaker and the sweep.  Hand-written.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/index/tool/agent%401.as-built.md">TOOL.agent@1</a>: the mechanic's program, with the breaker moved out.  Hand-written.</li><li>PART.timer.tsc-pit@2, the clock part the new test guards, was not changed in this post.</li></ul>
+<h2>Addendum: the tests</h2>
+<p>Every test this post added or changed.  The whole suite has not been run on the jig at this post's last commit.  The agent's and tester's own tests need Rust, which the jig doesn't have; they were run in WSL on Chris's machine and in Claude's workspace.</p>
+<h3>TOOL.tester@1</h3>
+<ul><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/tester.sweep%401.toml">tester.sweep@1</a>.  New.  Checks: SPEC.tester.3@1, the sweep writes one line per test, gives a survivor the whole suite before calling it a hole, keeps every break, goes on from where it stopped, and stops when the jig goes away.  Written red first, before the sweep existed.  Passed in WSL on Chris's machine.  7 deliberate breakages, all caught, in Claude's workspace.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/tester.counts%401.toml">tester.counts@1</a>.  Changed: a test that says only "build failed" is a copy that did not build.  Red first, then the fix.  5 deliberate breakages, all caught, in Claude's workspace.</li></ul>
+<h3>TOOL.agent@1, the breaker</h3>
+<ul><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/agent.break%401.toml">agent.break@1</a>.  Changed: runs the tester's own program, and a break whose test says "build failed" is sent back, not counted.  Red first, then the fix.  11 deliberate breakages, all caught, in Claude's workspace.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/agent.build%401.toml">agent.build@1</a>.  Changed: its fix-to-the-test example made the right shape, so the rule it is there for is the one that refuses it.  A breakage the old example could never catch is caught now.</li></ul>
+<h3>PART.timer.tsc-pit@2</h3>
+<ul><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/timer.unmeasured%401.toml">timer.unmeasured@1</a>.  New.  Checks: SPEC.timer.1@1, with nothing to measure against, the part says 0 and never assumes a rate.  Goes red when the clock moves.  Passed on the jig, under KVM, at the start of the second sweep.  2 deliberate breakages, the 3090's and one of Claude's, caught under software emulation in Claude's workspace.  Not yet replayed on the jig.  One break it does not catch, the 3090's second (findings 0082), is open.</li></ul>
+<h2>Code on GitHub</h2>
+<p>Every line that changed, on one page (hash when committed).</p>
+<p>The commits behind this post, in order:</p>
+<ol>
+<li><a href="https://github.com/cmcluckie/aios/commit/ab50ef4">Part 26: the tester gets its own program and the sweep, test first; jig/mutate judged one breakage with the last one compiled in, put right (findings 0080, decision 0152)</a></li><li><a href="https://github.com/cmcluckie/aios/commit/ef2512e">Part 26: the first sweep; build failed counted as no build, the assumed-rate hole closed test first (findings 0081, decision 0153)</a></li><li>The second pass, the post page and its image (hash when committed)</li>
+</ol>
+<p><a href="https://github.com/cmcluckie/aios">The whole repo</a>.</p>
+</div>
+</section>
+<p class="img">Image: 2026-12-17.png, in this folder.</p>
+<script>
+function flash(b){b.textContent='Copied';b.classList.add('done');setTimeout(function(){b.textContent='Copy';b.classList.remove('done')},1500)}
+function select(id){var r=document.createRange();r.selectNodeContents(document.getElementById(id));var s=getSelection();s.removeAllRanges();s.addRange(r);return s}
+// A pasted image doesn't survive into LinkedIn, so each one is copied as a marker naming its file.
+function copyRich(id,b){var c=document.getElementById(id).cloneNode(true);c.removeAttribute('id');
+  c.querySelectorAll('img').forEach(function(i){var p=document.createElement('p');p.innerHTML='<strong>[Upload '+i.getAttribute('src')+' here]</strong>';(i.closest('p.img')||i).replaceWith(p)});
+  c.style.position='fixed';c.style.left='-9999px';document.body.appendChild(c);
+  var r=document.createRange();r.selectNodeContents(c);var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  document.execCommand('copy');s.removeAllRanges();c.remove();flash(b)}
+function copyText(id,b){var t=document.getElementById(id).innerText.trim();
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){flash(b)},function(){copyRich(id,b)})}else{copyRich(id,b)}}
+</script>
+</body></html>
