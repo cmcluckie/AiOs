@@ -1,0 +1,10 @@
+code       = "TST.timer.noisy@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.timer.1@1"
+red_when   = "the part, built unchanged for 32-bit x86 and run on the jig against an 8254 and a 2 GHz counter the test plays, says anything but 0 when one read of the 8254 stalls for 200 us as the counter first moves, or anything more than 500 ppm from 2,000,000 kHz when no read stalls, or the stall never happens"
+timeout_ms = 30000
+isolates   = "PART.timer.tsc-pit@2"
+runner     = "jig/test cmd sh tests/programs/noisypit.sh"
+mutations  = 2

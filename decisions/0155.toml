@@ -1,0 +1,11 @@
+id      = "0155"
+date    = 2026-12-14
+kind    = "tests"
+touches = ["tests/timer.noisy@1.toml", "tests/programs/noisypit.sh", "tests/fixtures/noisypit/check.c", "tests/breaks/timer-noisy-first-wait.diff", "tests/fs.overwrite-clean@1.toml", "tests/programs/overwrite.sh", "tests/breaks/fs-free-one-short.diff", "tests/mutations.txt", "findings/0083.md"]
+asked   = "From the second pass (findings 0082, 0083): close the two open holes test first.  TST.timer.noisy@1, binding SPEC.timer.1@1, builds the lifted 8254 part as a 32-bit program and plays the 8254 and the counter, so one stalled read must give 0; TST.fs.overwrite-clean@1 also counts the zones in use, so a zone the file keeps after it shrinks goes red.  Keep both of the breaker's diffs under tests/breaks/ as mutations, add one more for the clock, and rewrite fs.overwrite-clean@1's two mutations that never built."
+options = ["take all of it", "close the Minix hole only and leave the clock to a machine that can stall", "change the parts instead of the tests"]
+default = "take all of it"
+chose   = "take all of it"
+why     = "Chris, 2026-12-14: \"Sounds good\" to closing the two open holes in part 27, test first, before the breaker goes after our own code."
+by      = "KEY.chris@1"
+drafted = "Claude"

@@ -1,0 +1,11 @@
+--- a/lifted/PART.fs.minix@2/minix.c
++++ b/lifted/PART.fs.minix@2/minix.c
+@@ -299,7 +299,7 @@
+ {
+ 	unsigned long nr;
+ 
+-	for ( ; p < q ; p++) {
++	for ( ; p < q - 1 ; p++) {
+ 		nr = *p;
+ 		if (nr) {
+ 			*p = 0;

@@ -1,0 +1,11 @@
+--- a/lifted/PART.timer.tsc-pit@2/tsccal.c
++++ b/lifted/PART.timer.tsc-pit@2/tsccal.c
+@@ -170,7 +170,7 @@
+ 			 */
+ 			if (i == 1 &&
+ 			    d1 + d2 >= (delta * MAX_QUICK_PIT_ITERATIONS) >> 11)
+-				return 0;
++				return 1;
+ 
+ 			/*
+ 			 * Iterate until the error is less than 500 ppm
