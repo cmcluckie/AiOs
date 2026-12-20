@@ -1,0 +1,11 @@
+--- a/lifted/PART.fs.minix@2/minix.c
++++ b/lifted/PART.fs.minix@2/minix.c
+@@ -283,7 +283,7 @@
+ 
+ 	if (block < sbi.s_firstdatazone || block >= sbi.s_nzones)
+ 		return 0;		/* "Trying to free block not in datazone" */
+-	zone = block - sbi.s_firstdatazone + 1;
++	zone = block - sbi.s_firstdatazone;
+ 	bit = zone & ((1<<k) - 1);
+ 	zone >>= k;
+ 	if (zone >= sbi.s_zmap_blocks)

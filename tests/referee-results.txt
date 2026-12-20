@@ -1,5 +1,5 @@
 # tests/referee-results.txt, written by the referee (AGT.referee@1, rules).  Do not edit by hand.
-# run 2026-10-25T04:22Z at commit e445e10: rules 2 to 8 and 21 of schema/petition.md, every petition
+# run 2026-12-19T04:37Z at commit 26e0065: rules 2 to 8 and 21 of schema/petition.md, every petition
 PASS  rule 2  petition 0000
 PASS  rule 3  petition 0000
 PASS  rule 4  petition 0000
@@ -120,4 +120,20 @@ PASS  rule 6  petition 0014
 PASS  rule 7  petition 0014
 PASS  rule 8  petition 0014
 PASS  rule 21  petition 0014
-# 5 failure(s)
+FAIL  rule 2  petition 0015  CAP.dev.pit@1 reason SPEC.timer.1@1 belongs to PART.timer.tsc-pit@1, not in the petition
+PASS  rule 3  petition 0015
+PASS  rule 4  petition 0015
+FAIL  rule 5  petition 0015  CAP.cpu.avx@1 is granted but nothing in the petition exposes it
+PASS  rule 6  petition 0015
+PASS  rule 7  petition 0015
+PASS  rule 8  petition 0015
+PASS  rule 21  petition 0015
+PASS  rule 2  petition 0016
+PASS  rule 3  petition 0016
+PASS  rule 4  petition 0016
+PASS  rule 5  petition 0016
+PASS  rule 6  petition 0016
+PASS  rule 7  petition 0016
+PASS  rule 8  petition 0016
+PASS  rule 21  petition 0016
+# 7 failure(s)

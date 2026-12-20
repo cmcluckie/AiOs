@@ -1,0 +1,11 @@
+id      = "0156"
+date    = 2026-12-19
+kind    = "tests"
+touches = ["tests/breaks/timer-noisy-2ghz.diff", "tests/breaks/fs-free-wrong-bit.diff", "tests/mutations.txt", "tests/timer.noisy@1.toml", "tests/fs.overwrite-clean@1.toml", "findings/0084.md"]
+asked   = "Keep the breaker's two caught breaks of the new tests (findings 0084) as mutations, so they are replayed on every run: the clock saying 2 GHz on the noisy path, and free_block clearing the wrong bit."
+options = ["keep both", "keep neither: they were caught, so they prove nothing new"]
+default = "keep both"
+chose   = "keep both"
+why     = "Part 27's plan: by the end of the series the breaker's caught breaks are kept in tests/breaks/ and replayed (posts/upcoming.md, Chris, 2026-12-04)."
+by      = "KEY.chris@1"
+drafted = "Claude"
