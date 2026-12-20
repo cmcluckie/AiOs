@@ -1,10 +1,10 @@
 code          = "TOOL.tester@1"
-sentence      = "The tester on the jig (jig/test and jig/mutate): runs every test and says PASS, FAIL or SKIP for each, and breaks the code on purpose, one line at a time from a list, to show each test can go red; scaffold for the tester agent, which will find the breakages itself (design.md's agents table)."
+sentence      = "The tester: jig/test runs every test and says PASS, FAIL or SKIP for each; jig/mutate breaks the code on purpose from a list, to show each test can go red; and the tester's own program, in WSL, hands one green test at a time to a breaker on a model, judges each break on the jig, and sweeps a list of tests into a tally of what was caught and what got past (agent/tester; findings 0076, 0080)."
 status        = "draft"
 admitted      = ""
 retired_by    = ""
 kind          = "program"
-source        = ""
+source        = "agent/tester/"
 licence       = "GPL-2.0-only"
 depends       = []
 build_depends = []

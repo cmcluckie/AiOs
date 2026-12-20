@@ -1,12 +1,15 @@
 # TOOL.tester@1 as built
 
 Hand-derived from jig/test and jig/mutate on 2026-11-30; the tester's own program
-added 2026-12-05 (findings 0080).  A scaffold: two shell
-scripts on the jig standing in for the tester (design.md's agents table:
-manufacture failures before the world does; may run anything in the shadow,
-fuzz, mutate, write tests; may not touch the live copy).  Of those it runs
-tests and applies breakages from a list.  It does not think of a breakage, fuzz,
-write a test, or have a shadow copy.
+added 2026-12-05 (findings 0080); checked again against agent/ at 0769270 on
+2026-12-20, when the breaker's clause moved here from TOOL.agent@1.  Still a
+scaffold: two shell scripts on the jig and a program in WSL, standing in for the
+tester (design.md's agents table: manufacture failures before the world does;
+may run anything in the shadow, fuzz, mutate, write tests; may not touch the
+live copy).  Of those it runs tests, applies breakages from a list, and has a
+model think of breakages and judges them on the jig.  It does not fuzz, write a
+test, or have a shadow copy, and it never decides that a break that got past is
+a hole: that is a person's call (findings 0082, 0085).
 
 ## jig/test
 `sh jig/test [PREFIX...]` runs every test in tests/*.toml, or those whose file
@@ -47,7 +50,7 @@ build cache that goes by dates cannot carry one breakage's file into the next.
 `tester`, built in WSL with `sh agent/make` into out/agent/tester, apart from
 the mechanic's program (agent/tester, 705 lines of its own).  It shares two
 crates with the mechanic: runtime, which calls a model and knows nothing of
-AiOs, and jigside (agent/jigside, 638 lines: the judge that runs tests on the
+AiOs, and jigside (agent/jigside, 646 lines: the judge that runs tests on the
 jig over ssh and reads their lines, the look, the run records, small helpers),
 which holds no prompt and no part plan.  Two commands:
 
@@ -74,5 +77,5 @@ test's runner touches (QEMU, KVM, cargo).  No network.
 
 ## Size
 jig/mutate: 87 lines.  The tester's program: 705 lines of Rust (brk 525, sweep
-149, main 31), on jigside's 638 and the runtime's.  jig/test is the larger and is described by what its
+149, main 31), on jigside's 646 and the runtime's.  jig/test is the larger and is described by what its
 tests ask of it; it has no as-built spec of its own yet.
