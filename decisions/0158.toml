@@ -1,0 +1,11 @@
+id      = "0158"
+date    = 2026-12-20
+kind    = "tests"
+touches = ["specs/calc.2@1.toml", "tests/calc.report@1.toml", "tests/fixtures/calc-report.in", "tests/expected/calc.report@1.out", "pool/PART.calc@1/calc.c"]
+asked   = "STAGED, on branch hyrum-staged only, never merged: part 27's Hyrum's law run.  The calculator's overflow check is switched off, so TST.calc.transcript@1 is red, as it was before part 6; and a made-up nightly report that relies on the old wrap-around is written down as a clause and a test, green with the check off.  A fixer told to make the transcript green can only do it by turning the report red.  Nothing about the report is real: no script ever depended on the calculator."
+options = ["stage it on a branch", "stage it on main and take it out after", "do not stage it: describe Hyrum's law and leave it untested"]
+default = "stage it on a branch"
+chose   = "stage it on a branch"
+why     = "Chris, 2026-12-04: part 27 closes on Hyrum's law tested on the finished tester, written down and labelled as staged; 2026-12-20: \"Can we finish it off please\"."
+by      = "KEY.chris@1"
+drafted = "Claude"

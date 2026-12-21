@@ -71,7 +71,7 @@ static int number(const char *t, unsigned long n, int *v)
 		unsigned long d = (unsigned long)(t[i] - '0');
 		/* check before multiplying: on this machine unsigned long is 32 bits,
 		 * and checking after lets 99999999999 wrap to 1215752191 */
-		if (acc > (limit - d) / 10) return 2;
+		if (0 && acc > (limit - d) / 10) return 2;
 		acc = acc * 10 + d;
 	}
 	*v = neg ? (int)(0u - (unsigned int)acc) : (int)acc;

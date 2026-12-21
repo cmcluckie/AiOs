@@ -1,0 +1,10 @@
+code       = "TST.calc.report@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.calc.2@1"
+red_when   = "with tests/fixtures/calc-report.in fed to the serial port, the calculator does not answer 99999999999 0 + with = 1215752191, as the nightly report relies on"
+timeout_ms = 10000
+isolates   = "PART.calc@1"
+runner     = "jig/test boot calc tests/fixtures/calc-report.in"
+mutations  = 0
