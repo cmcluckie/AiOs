@@ -400,9 +400,11 @@ names the component and the rule that failed.
    host restarts, and the jig does not start on its own):
    `ssh chris@ADDRESS "cd aios && git checkout -- tests/results.txt
    tests/mutations-results.txt tests/referee-results.txt && git pull -q && sh
-   jig/test && sh jig/mutate; sh pool/AGT.referee@1/referee rules > /dev/null"`, then `scp` the
+   jig/test; sh jig/mutate; sh pool/AGT.referee@1/referee rules > /dev/null"`, then `scp` the
    three files back.  The checkout throws away the last run's copies,
-   which only ever come from a run.
+   which only ever come from a run.  The three run whatever the one before
+   said: a test red on purpose must not stop the mutation run (findings 0079,
+   decision 0159).
 6. If any line came from upstream, it lives in lifted/ with an origin record
    that `jig/upstream verify` passes.
 7. Every earlier program on the ladder still runs under it, unchanged.

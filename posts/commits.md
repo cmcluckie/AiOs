@@ -229,7 +229,9 @@ Status: requested (hash unknown), confirmed (hash seen), pushed.
 | part 27 (the tester, 3 of 3) | The jig's run at 26e0065: both new tests pass there, 307 mutations killed (findings 0084); the breaker at the two new tests, both caught first try, its two breaks kept as mutations (decision 0156); the jig's test, mutation and referee results | 1d435d7 | pushed |
 | part 27 (the tester, 3 of 3) | The sweep of our own code: 67 tests, 58 caught, 5 caught elsewhere, 4 survivors judged, none a hole (findings 0085) | 0769270 | pushed |
 | part 27 (the tester, 3 of 3) | The breaker's paperwork: its clause and test moved to TOOL.tester@1, the entry names agent/tester/, the as-built checked again (decision 0157) | 48f74bd | pushed |
-| part 27 (the tester, 3 of 3) | The breaker's own tests run in WSL: 4 passed, 25 mutations of them all killed (findings 0086) |  | staged |
+| part 27 (the tester, 3 of 3) | The breaker's own tests run in WSL: 4 passed, 25 mutations of them all killed (findings 0086) | b6aea65 | pushed |
+| part 27 (the tester, 3 of 3) | STAGED, on the branch hyrum-staged, never merged: the overflow check off and a made-up report that relies on it (decision 0158) | 97adfc2 | pushed |
+| part 27 (the tester, 3 of 3) | Hyrum's law, staged: the program stopped the builder and asked (findings 0087); the done command joins its three runs with ; (decision 0159) |  | staged |
 | 2026-12-03 (part 22, the 3090) | The post page and its image, "Disqualified"; the scorecard's mutation rewritten for the bench column (decision 0108); the jig's test and mutation results at d515c84; the draft; the ledger hash for findings 0031 | b553622 | confirmed |
 | 2026-12-03 (part 22, the 3090) | The post page's GitHub links; the ledger hash for the post page | 824f79b | confirmed |
 | 2026-12-03 (part 22, the 3090) | The article titled "Drag Race Series, Claude versus Local LLM, 1 of 3: Disqualified" (decision 0116), and in plainer English: what the quartermaster, the context, the jig, a call, the interrupt switch, a hint and the judge are, and who found what | edbe4c2 | pushed |
