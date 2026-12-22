@@ -431,9 +431,10 @@ with no steering.  Until then, each post adds one word to the vocabulary.
 
 **When.**  Every time an item or sub-item in plan/brief.md moves to [done],
 Claude drafts a post for it.  The post is also the body of the commit that
-moves the item to done.  One post every Tuesday and Thursday at 7:30 AM
-Pacific, from 2026-11-03 (decision 0109; every second day from part 7 to part
-12, decision 0010): the date is the day it is meant to go out, or, once it has,
+moves the item to done.  One post every Wednesday at 7:30 AM Pacific, from
+2026-12-23 (decision 0160; Tuesdays and Thursdays from 2026-11-03 to
+2026-12-17, decision 0109; every second day from part 7 to part 12, decision
+0010): the date is the day it is meant to go out, or, once it has,
 the day it did.  The folder runs ahead of LinkedIn on purpose.  When the
 schedule moves, the files are renamed to their new dates and README.md's table
 and the ledger's post keys follow.
