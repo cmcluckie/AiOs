@@ -37,6 +37,7 @@ Each file holds the short post, the title and the full article.
 | 25 | 2026-12-15 | [Two got past](posts/2026-12-15.html) |
 | 26 | 2026-12-17 | [It assumed 2 GHz](posts/2026-12-17.html) |
 | 27 | 2026-12-23 | [It picked a side](posts/2026-12-23.html) |
+| 28 | 2026-12-30 | [Bash is the test](posts/2026-12-30.html) |
 
 ![AiOs: the nucleus at the centre, the agents that build and guard it around it, and the jig underneath](docs/aios-components.png)
 

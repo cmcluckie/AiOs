@@ -1,0 +1,115 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Building a Shell, 1 of 5: Bash is the test</title>
+<style>
+body{max-width:760px;margin:32px auto;padding:0 16px;font-family:Georgia,serif;font-size:18px;line-height:1.6;color:#222;background:#fff}
+section{border:1px solid #ddd;border-radius:10px;padding:0 20px 12px;margin:0 0 28px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:0 -20px 12px;padding:8px 20px;background:#f4f3ef;border-bottom:1px solid #ddd;border-radius:10px 10px 0 0;font:600 14px system-ui,sans-serif;color:#555;user-select:none}
+button{font:600 14px system-ui,sans-serif;padding:6px 16px;border-radius:16px;border:1px solid #0a66c2;background:#0a66c2;color:#fff;cursor:pointer}
+button.done{background:#fff;color:#0a66c2}
+.text{white-space:pre-wrap;font-family:system-ui,sans-serif;font-size:15px}
+.img{font:14px system-ui,sans-serif;color:#555}
+</style></head><body>
+<section id="post">
+<div class="bar"><span>1. Post</span><button onclick="copyText('post-body',this)">Copy</button></div>
+<div id="post-body" class="text">
+AiOs, part 28 (Kernel code: 1102 lines). "Bash isn't the code anymore.  It's the test."...
+
+The plan was to run bash on AiOs.  The real one, version 3.2, the last one under the licence AiOs uses, and the one Apple kept on every Mac for years before it switched to zsh.
+
+Then I looked at it.  137,500 lines.  Not even in a repository, just a tarball and 57 patch files, and some functions run for thousands of lines.  Every line in AiOs needs a written reason.  I wasn't writing 137,500 of them.
+
+So Claude and I wrote our own.  ehSh.  Eh, because I'm Canadian, and sh, because that's what shells have been called since 1971.  It's in Rust, and real bash is its test.  Whatever bash prints for a line, ehSh has to print, byte for byte.
+
+Then we broke it on purpose, to check the test would notice.  It didn't.  Not one test line had a backslash inside double quotes.  One more line, and it went red.
+
+All of it has run under emulation so far, not on the real build machine.  That's next.
+
+The old system doesn't have to be the code you keep.  It can be the spec you hold the new one to.
+
+What we found: https://github.com/cmcluckie/aios/blob/main/findings/0088.md
+The commit: https://github.com/cmcluckie/aios/commit/ba261e2
+The whole repo: https://github.com/cmcluckie/aios
+
+#AiOs
+</div>
+</section>
+<section id="title">
+<div class="bar"><span>2. Title</span><button onclick="copyText('title-body',this)">Copy</button></div>
+<div id="title-body"><h1>Building a Shell, 1 of 5: Bash is the test</h1></div>
+</section>
+<section id="article">
+<div class="bar"><span>3. Article</span><button onclick="copyRich('article-body',this)">Copy</button></div>
+<div id="article-body">
+<p><em>The story behind AiOs, part 28.</em></p>
+<h2>The plan was bash</h2>
+<p>Last week I said I was going back to building the OS, one a week.  This is a five-part series, and I want the builder to do something huge in it.  The builder is the part of AiOs that takes the list of what a machine needs and turns it into something that boots.  A shell felt right.  It's the first thing you see on any Unix machine.  It's the thing that makes an operating system feel like one.</p>
+<p>And I wanted bash.  Not because I love it.  I don't.  But I love the story.</p>
+<p>Bash 4.0 came out in 2009 under version 3 of the GPL.  AiOs is GPL version 2 only, Linux's licence, and the two don't mix.  So the last bash I could take is 3.2, from 2006.  Apple got stuck in the same spot.  The Mac shipped bash 3.2 for years, patched but frozen, and then in 2019 Catalina made zsh the default for new accounts.  Apple never said why, but the licence is the reading everybody landed on.</p>
+<h2>137,500 lines</h2>
+<p>Claude went and got it.  Bash 3.2 from GNU, with all 57 of its patches, and every one of them checked against the maintainer's signature.  It built, unchanged, as a 32-bit program, and it said version 3.2.57, the same number a Mac from 2019 says.</p>
+<p>Then I asked how big it was.  About 137,500 lines of C.</p>
+<p>And it isn't in a repository.  Everything else AiOs has taken came from git, pinned to one commit, so anyone can go back and get the exact same lines.  Bash comes as a tarball and a pile of patch files mailed out over the years.  That's not a knock on the maintainer.  One person has kept the world's shell going for more than thirty years.  It's just how GNU did things before git existed.</p>
+<p>But some of those functions are thousands of lines long.  The rule in AiOs is that every line needs a reason that traces back to a purpose.  I want one function, one purpose.  Not a blob.  I was not going to write 137,500 reasons.</p>
+<h2>How small can a shell be?</h2>
+<p>Tiny, it turns out.  Ken Thompson's first Unix shell, in 1971, was small enough to read in one sitting.  MIT teaches operating systems with one called xv6, and its shell runs programs, pipes and redirection in about 500 lines.  Read a line, cut it into words, run it.  That's a shell.  Everything else bash has is thirty years of things piled on top.  ehSh's first version, as it turns out, is 304 lines.</p>
+<p>So I said let's write our own from nothing, and steal heavily.  We took xv6's design, not its lines.  That matters here.  One line copied from somebody else and the whole thing has to live in the lifted folder, with a record of where it came from.  Take only the idea and it's ours, and xv6 gets the credit.</p>
+<h2>Bash is the test</h2>
+<p>Here's the part I love.  Bash doesn't come in as code.  It comes in as the test.</p>
+<p>Claude typed lines into real bash 3.2.57 and kept exactly what it printed, byte for byte, in the repo.  Our shell's tests type the same lines into ours, on AiOs, and compare.  One byte off and it's red.  Michael Feathers has a name for this, from his 2004 book Working Effectively with Legacy Code: characterization tests.  Before you replace something old, you pin down exactly what it does.</p>
+<p>And it only has to match the parts somebody asked for.  Bash has thirty years of features.  The ones no purpose asks for just never come in.</p>
+<h2>ehSh</h2>
+<p>It needed a name.  "ash" was my first thought, and it's taken, by the Almquist shell, the one Ubuntu's dash comes from.  I said eh.  Canadian, and AiOs is already pronounced "eh-ohs."  Then I typed it out and it was ehSh.  Eh, and sh, which is what shells have been called since Thompson's.  Claude couldn't find another shell by either name.</p>
+<p>Version one knows two commands: echo and exit.  That sounds like nothing, but most of a shell is in the cutting up.  Blanks between words.  Single quotes, where everything is kept as is.  Double quotes, where a backslash only escapes four characters.  A backslash on its own.  Semicolons to put two commands on one line.  Bash has rules for all of it, and ehSh follows them.</p>
+<p>It's 304 lines of Rust, 14,356 bytes built, and it asks the system for three things: read, write and exit.</p>
+<h2>The test that stayed green</h2>
+<p>Every test in AiOs has to be able to go red.  So we break the code on purpose and check that the test notices.</p>
+<p>The echo test typed ten lines.  One break got through.  Claude switched off the rule for backslashes inside double quotes, and the test stayed green.  Not one of the test lines had a backslash inside double quotes.  The test was checking exactly what we'd thought of, and nothing else.</p>
+<p>So the test got an eleventh line: <code>echo "say \"hi\" \\ \d"</code>.  Bash prints <code>say "hi" \ \d</code>.  The break went red.  Nine breaks now, and all nine get caught.</p>
+<h2>What Rust needed</h2>
+<p>This is the first program on AiOs that isn't C.  AiOs says new things start in Rust.  Getting there took four things.  One broke a rule.  The other three were just snags.</p>
+<p>The rule first.  Rust ships its core library already compiled.  AiOs is source only, nothing pre-compiled.  So the builder now compiles Rust's core library from Rust's own source, every single build.  That uses a feature Rust still calls unstable, and turning it on takes a flag that says so out loud.  I like that.  It doesn't pretend.</p>
+<p>Then the snags.  32-bit Rust wanted a newer processor than ours.  Its usual 32-bit target needs SSE2, the Pentium 4's instructions, for floating point, and the core library won't build without it.  So ehSh uses the Pentium one, a generation older.</p>
+<p>The compiler also calls two little routines nobody asked for, to fill and copy memory.  With no C library underneath, they weren't there and the link failed.  ehSh writes its own.  Eight lines each.</p>
+<p>And the jig, the machine that builds and tests everything, has no Rust at all.  It gets added, with a row in the tool table saying how it eventually leaves.</p>
+<h2>Everything with a purpose.  How very 2026.</h2>
+<p>This month Anthropic, the company behind Claude, put out a research language called Rattle.  You write down what each function promises, and the tools prove it, all the way down to the machine code.  <a href="https://thenewstack.io/anthropic-rattle-verified-language/">The New Stack has the story.</a>  Proofs aren't what AiOs does.  AiOs asks every line why, and backs the answer with a test that can fail.  But every piece with a stated purpose?  AiOs has been asking since October 10.  How very 2026.</p>
+<h2>Who wrote it, and where it ran</h2>
+<p>Honest bit.  Claude wrote this first version by hand, in one night.  The builder didn't.  This part is the setup: why bash got dropped, what ehSh is held to, and what Rust needed.</p>
+<p>And everything here ran in Claude's workspace, under software emulation.  None of it has run on the jig yet, and until it does, none of it counts.  Two things are written down as not right yet.  The kernel ehSh runs on hands memory to every program whether it wants it or not, so ehSh's petition has to list memory, even though ehSh never asks for a byte.  A test checks that it never does.  And the referee, the part that checks every program before it's built, can read C but not Rust yet.</p>
+<p>Next is the big one.  A shell has to start other programs and wait for them to finish, and AiOs can't do that yet.  That's the builder's job from here.</p>
+<h2>What this part added</h2>
+<p>A reference.  When an AI writes the replacement, the old system is how you check it.  Nobody has to trust that ehSh is "basically bash."  The test says exactly how much of bash it is, line by line, and goes red the moment it isn't.</p>
+<p>Come along!</p>
+<h2>Read along</h2>
+<ol><li><a href="https://github.com/cmcluckie/aios/blob/main/findings/0088.md">findings/0088.md</a>.  Why bash was dropped, and what Rust needed.  Item 8 is the test that stayed green.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/pool/PART.ehsh%401/src/main.rs">pool/PART.ehsh@1/src/main.rs</a>.  The whole shell.  Look at <code>run_line</code>: the quote rules, one byte at a time.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/fixtures/ehsh/echo.in">tests/fixtures/ehsh/echo.in</a> and <a href="https://github.com/cmcluckie/aios/blob/main/tests/fixtures/ehsh/echo.bash-3.2.57.out">echo.bash-3.2.57.out</a>.  What was typed, and what real bash printed.  That second file is the spec.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/programs/ehsh.sh">tests/programs/ehsh.sh</a>.  How ehSh is held to bash on AiOs, and how the build is checked for anything not compiled from source.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/petitions/0017.toml">petitions/0017.toml</a>.  What ehSh asks for, and why, one line each.</li></ol>
+<h2>Try this</h2>
+<p>From the repo, on Linux with QEMU, gcc's 32-bit support and Rust: <code>sh jig/aios run ehsh</code>.  Type <code>echo 'hello  there'</code>, press Enter, then Ctrl+D.  It prints <code>hello  there</code>, two blanks kept, then <code>exit 0</code>.  Now try <code>echo $HOME</code>.  ehSh prints <code>$HOME</code>, exactly as typed.  Bash would print your home folder.  ehSh doesn't know variables yet.  Claude ran both in its workspace.</p>
+<h2>As built</h2>
+<ul><li><a href="https://github.com/cmcluckie/aios/blob/main/index/part/ehsh%401.as-built.md">PART.ehsh@1</a>: the shell.  Hand-written from the code.</li><li>The builder, jig/aios, now builds a Rust program, with Rust's core library compiled from source.  It has no as-built spec of its own yet.  <a href="https://github.com/cmcluckie/aios/blob/main/index/tool/builder%401.as-built.md">TOOL.builder@1</a> has not been brought up to date for it.</li></ul>
+<h2>Addendum: the tests</h2>
+<p>Every test this post added.  All five passed in Claude's workspace, under software emulation, not on the jig, and all nine deliberate breaks were caught there.  The jig has no Rust yet.  This addendum says so until it runs them.</p>
+<h3>PART.ehsh@1</h3>
+<ul><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/ehsh.echo-like-bash%401.toml">ehsh.echo-like-bash@1</a>.  Checks: SPEC.ehsh.1@1, ehSh answers echo exactly as bash 3.2.57 does.  Goes red when the eleven lines typed on AiOs don't print bash's answer, byte for byte.  Passed in the workspace.  4 deliberate breaks, all caught.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/ehsh.exit%401.toml">ehsh.exit@1</a>.  Checks: SPEC.ehsh.2@1, exit N stops ehSh at once with status N.  Goes red when echo before, exit 3, echo after doesn't print before and stop with 3.  Passed in the workspace.  2 deliberate breaks, both caught.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/ehsh.exit-mid-line%401.toml">ehsh.exit-mid-line@1</a>.  Checks: SPEC.ehsh.2@1.  Goes red when an exit before a semicolon doesn't stop the rest of its line.  Passed in the workspace.  1 deliberate break, caught.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/ehsh.three-calls%401.toml">ehsh.three-calls@1</a>.  Checks: SPEC.ehsh.3@1, built from source only and asking for nothing but read, write and exit.  Goes red when it asks for anything else, or links anything it didn't compile in that build.  Passed in the workspace.  1 deliberate break, caught.</li><li><a href="https://github.com/cmcluckie/aios/blob/main/tests/ehsh.no-memory%401.toml">ehsh.no-memory@1</a>.  Checks: SPEC.ehsh.4@1, ehSh takes none of the memory its kernel hands out.  Goes red when it asks for memory.  Passed in the workspace.  1 deliberate break, caught.</li></ul>
+<h2>Code on GitHub</h2>
+<p>Every line that changed, on one page (hash when committed).</p>
+<p>The commits behind this post, in order:</p>
+<ol>
+<li><a href="https://github.com/cmcluckie/aios/commit/ba261e2">Part 28: ehSh, AiOs's own shell, in Rust, held byte for byte to bash 3.2.57; the builder builds Rust with core compiled from source (findings 0088, decision 0161)</a></li><li>The post and its image (hash when committed)</li>
+</ol>
+<p><a href="https://github.com/cmcluckie/aios">The whole repo</a>.</p>
+</div>
+</section>
+<p class="img">Image: 2026-12-30.png, in this folder.</p>
+<script>
+function flash(b){b.textContent='Copied';b.classList.add('done');setTimeout(function(){b.textContent='Copy';b.classList.remove('done')},1500)}
+function select(id){var r=document.createRange();r.selectNodeContents(document.getElementById(id));var s=getSelection();s.removeAllRanges();s.addRange(r);return s}
+// A pasted image doesn't survive into LinkedIn, so each one is copied as a marker naming its file.
+function copyRich(id,b){var c=document.getElementById(id).cloneNode(true);c.removeAttribute('id');
+  c.querySelectorAll('img').forEach(function(i){var p=document.createElement('p');p.innerHTML='<strong>[Upload '+i.getAttribute('src')+' here]</strong>';(i.closest('p.img')||i).replaceWith(p)});
+  c.style.position='fixed';c.style.left='-9999px';document.body.appendChild(c);
+  var r=document.createRange();r.selectNodeContents(c);var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  document.execCommand('copy');s.removeAllRanges();c.remove();flash(b)}
+function copyText(id,b){var t=document.getElementById(id).innerText.trim();
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){flash(b)},function(){copyRich(id,b)})}else{copyRich(id,b)}}
+</script>
+</body></html>
