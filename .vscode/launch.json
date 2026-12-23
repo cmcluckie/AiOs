@@ -18,12 +18,14 @@
       "command": "sh jig/aios run sort", "windows": { "command": "wsl sh jig/aios run sort" } },
     { "name": "AiOS: share (two at once)", "type": "node-terminal", "request": "launch", "cwd": "${workspaceFolder}",
       "command": "sh jig/aios run share", "windows": { "command": "wsl sh jig/aios run share" } },
+    { "name": "AiOS: ehsh (the shell; type, then Ctrl+D)", "type": "node-terminal", "request": "launch", "cwd": "${workspaceFolder}",
+      "command": "sh jig/aios run ehsh", "windows": { "command": "wsl sh jig/aios run ehsh" } },
     { "name": "AiOS: both (refused: loader@1 runs one)", "type": "node-terminal", "request": "launch", "cwd": "${workspaceFolder}",
       "command": "sh jig/aios check both", "windows": { "command": "wsl sh jig/aios check both" } },
     { "name": "AiOS: pick a flavor", "type": "node-terminal", "request": "launch", "cwd": "${workspaceFolder}",
       "command": "sh jig/aios run ${input:flavor}", "windows": { "command": "wsl sh jig/aios run ${input:flavor}" } }
   ],
   "inputs": [
-    { "id": "flavor", "type": "pickString", "description": "Which flavor?", "options": ["hello", "gate", "gateshare", "hanoi", "life", "calc", "stopwatch", "sort", "share", "both"], "default": "hello" }
+    { "id": "flavor", "type": "pickString", "description": "Which flavor?", "options": ["hello", "gate", "gateshare", "hanoi", "life", "calc", "stopwatch", "sort", "share", "ehsh", "both"], "default": "hello" }
   ]
 }

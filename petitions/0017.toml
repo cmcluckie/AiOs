@@ -1,0 +1,98 @@
+# Petition 0017: ehSh, AiOs's own shell, in Rust (part 28, findings 0088).  The
+# first program on AiOs not written in C, and the first held to another program's
+# behaviour: bash 3.2.57's, recorded byte for byte in tests/fixtures/ehsh/.  Runs
+# on the kernel cat runs on, PART.loader@10 with PART.gate@2, on the machine
+# with one serial port and nothing else.  Drafted by Claude.
+[petition]
+id         = "0017"
+purpose    = "PUR.0013@1"
+submitted  = 2026-12-22
+submitter  = "KEY.chris@1"
+expires    = 2027-06-22
+supersedes = ""
+status     = "pending"
+
+[[capability]]
+code   = "CAP.tty.write@1"
+reason = "SPEC.ehsh.1@1"
+scope  = "console0"
+
+[[capability]]
+code   = "CAP.tty.read@1"
+reason = "SPEC.ehsh.1@1"
+scope  = "console0"
+
+[[capability]]
+code   = "CAP.proc.exit@1"
+reason = "SPEC.ehsh.2@1"
+scope  = ""
+
+[[capability]]
+code   = "CAP.mem.alloc@1"
+reason = "SPEC.ehsh.4@1"
+scope  = ""
+
+[[capability]]
+code   = "CAP.cpu.ring3@1"
+reason = "SPEC.gate.9@1"
+scope  = ""
+
+[[capability]]
+code   = "CAP.dev.serial@1"
+reason = "SPEC.machine.1@1"
+scope  = ""
+
+[[component]]
+code     = "PART.ehsh@1"
+role     = "primary"
+admitted = false
+
+[[component]]
+code     = "TOOL.rust@1"
+role     = "toolchain"
+admitted = false
+
+[[component]]
+code     = "TOOL.c@1"
+role     = "toolchain"
+admitted = false
+
+[[component]]
+code     = "PART.loader@10"
+role     = "boot"
+admitted = false
+
+[[component]]
+code     = "PART.gate@2"
+role     = "dependency"
+admitted = false
+
+[[component]]
+code     = "PART.serial.8250@2"
+role     = "dependency"
+admitted = false
+
+[[component]]
+code     = "MACHINE.serial-only@1"
+role     = "machine"
+admitted = false
+
+[[component]]
+code     = "TOOL.qemu@1"
+role     = "machine"
+admitted = false
+
+[[test]]
+code = "TST.ehsh.echo-like-bash@1"
+
+[[test]]
+code = "TST.ehsh.exit@1"
+
+[[test]]
+code = "TST.ehsh.exit-mid-line@1"
+
+[[test]]
+code = "TST.ehsh.three-calls@1"
+
+[[test]]
+code = "TST.ehsh.no-memory@1"

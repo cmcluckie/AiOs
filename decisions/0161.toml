@@ -1,0 +1,11 @@
+id      = "0161"
+date    = 2026-12-22
+kind    = "petitions"
+touches = ["constitution/purposes/0013@1.toml", "petitions/0017.toml", "flavors/ehsh.toml", "pool/PART.ehsh@1/", "index/part/ehsh@1.toml", "index/part/ehsh@1.as-built.md", "index/tool/rust@1.toml", "specs/ehsh.1@1.toml", "specs/ehsh.2@1.toml", "specs/ehsh.3@1.toml", "specs/ehsh.4@1.toml", "tests/ehsh.echo-like-bash@1.toml", "tests/ehsh.exit@1.toml", "tests/ehsh.exit-mid-line@1.toml", "tests/ehsh.three-calls@1.toml", "tests/ehsh.no-memory@1.toml", "tests/fixtures/ehsh/echo.in", "tests/fixtures/ehsh/echo.bash-3.2.57.out", "tests/fixtures/ehsh/exit.in", "tests/fixtures/ehsh/exit.bash-3.2.57.out", "tests/fixtures/ehsh/exit-mid.in", "tests/fixtures/ehsh/exit-mid.bash-3.2.57.out", "tests/programs/ehsh.sh", "tests/mutations.txt", "jig/aios", "jig/configuration.nix", "design.md", ".vscode/launch.json", "findings/0088.md"]
+asked   = "The builder series (part 28 on): AiOs's own shell, ehSh, in place of lifting bash 3.2's 137,500 lines from a tarball.  Written from nothing in Rust, after xv6's design (no line of it), held byte for byte to what bash 3.2.57 answers (Feathers's characterization tests), and every part of it with a purpose and a test.  First rung: echo and exit, read from the console.  Rust comes onto the jig as TOOL.rust@1, with Rust's core library compiled from its source in every build (findings 0088)."
+options = ["ehSh, in Rust, held to bash 3.2.57", "lift bash 3.2.57 whole", "ehSh in C", "lift xv6's sh"]
+default = "ehSh, in Rust, held to bash 3.2.57"
+chose   = "ehSh, in Rust, held to bash 3.2.57"
+why     = "Chris, 2026-12-22, by voice: \"let's go our own from nothing.  But heavily steal from one of those other ones\"; \"It still has to have purposes, it still has to have tests, it still has to have everything\"; on Rust, \"let's do it\"; the name, \"eh\" by voice and then, typed, \"ehSh....not eh\"; on the jig, \"Let's add rust\".  Bash is 137,500 lines in a tarball with functions thousands of lines long, and he wants no blobs, one purpose per function."
+by      = "KEY.chris@1"
+drafted = "Claude"

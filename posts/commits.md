@@ -233,7 +233,9 @@ Status: requested (hash unknown), confirmed (hash seen), pushed.
 | part 27 (the tester, 3 of 3) | STAGED, on the branch hyrum-staged, never merged: the overflow check off and a made-up report that relies on it (decision 0158) | 97adfc2 | pushed |
 | part 27 (the tester, 3 of 3) | Hyrum's law, staged: the program stopped the builder and asked (findings 0087); the done command joins its three runs with ; (decision 0159) | 7055cb9 | pushed |
 | part 27 (the tester, 3 of 3) | The post and its image, "The Evolution of Quality Control, 3 of 3: It picked a side"; README.md's row; the opening in Chris's words in posts/upcoming.md; Wednesdays from part 27 (decision 0160) | d795965 | pushed |
-| part 27 (the tester, 3 of 3) | The post page's GitHub links: the compare link and d795965 |  | staged |
+| part 27 (the tester, 3 of 3) | The post page's GitHub links: the compare link and d795965 | ce7b24f | committed |
+| part 28 (building a shell, 1 of 5) | ehSh, AiOs's own shell, in Rust: petition 0017, PUR.0013@1, SPEC.ehsh.1 to 4, five tests held byte for byte to bash 3.2.57, nine mutations; the builder builds Rust with its core library compiled from source; TOOL.rust@1 and rustup on the jig (findings 0088, decision 0161) |  | staged |
+| part 28 (building a shell, 1 of 5) | The post and its image, "Building a Shell, 1 of 5: Bash is the test"; README.md's row |  | to stage |
 | 2026-12-03 (part 22, the 3090) | The post page and its image, "Disqualified"; the scorecard's mutation rewritten for the bench column (decision 0108); the jig's test and mutation results at d515c84; the draft; the ledger hash for findings 0031 | b553622 | confirmed |
 | 2026-12-03 (part 22, the 3090) | The post page's GitHub links; the ledger hash for the post page | 824f79b | confirmed |
 | 2026-12-03 (part 22, the 3090) | The article titled "Drag Race Series, Claude versus Local LLM, 1 of 3: Disqualified" (decision 0116), and in plainer English: what the quartermaster, the context, the jig, a call, the interrupt switch, a hint and the judge are, and who found what | edbe4c2 | pushed |

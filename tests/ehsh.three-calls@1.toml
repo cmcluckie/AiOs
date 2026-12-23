@@ -1,0 +1,10 @@
+code       = "TST.ehsh.three-calls@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.ehsh.3@1"
+red_when   = "the ehSh the builder made holds an int 0x80 with a call number other than read (3), write (4) or exit (1) set just before it, or links any library it did not compile from source in this build"
+timeout_ms = 300000
+isolates   = "PART.ehsh@1"
+runner     = "jig/test cmd sh tests/programs/ehsh.sh calls"
+mutations  = 1

@@ -1,0 +1,10 @@
+code       = "TST.ehsh.echo-like-bash@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.ehsh.1@1"
+red_when   = "ehSh on AiOs, typed the eleven lines of tests/fixtures/ehsh/echo.in and Ctrl+D, does not put on the console exactly tests/fixtures/ehsh/echo.bash-3.2.57.out, bash 3.2.57's answer to the same lines, then exit 0"
+timeout_ms = 120000
+isolates   = "PART.ehsh@1"
+runner     = "jig/test cmd sh tests/programs/ehsh.sh echo"
+mutations  = 4

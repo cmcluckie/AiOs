@@ -484,3 +484,12 @@ timer.unmeasured@1 | red | lifted/PART.timer.tsc-pit@2/tsccal.c | s/^\treturn qu
 timer.noisy@1 | red | lifted/PART.timer.tsc-pit@2/tsccal.c | patch tests/breaks/timer-noisy-first-wait.diff | when the first two waits cannot be trusted, the part says 1 kHz: the breaker's, which got past timer.unmeasured@1 (findings 0082)
 timer.noisy@1 | red | lifted/PART.timer.tsc-pit@2/tsccal.c | s/if (d1+d2 >= delta >> 11)/if (d1+d2 >= delta >> 7)/ | the part settles for an error sixteen times Linux's 500 ppm
 timer.noisy@1 | red | lifted/PART.timer.tsc-pit@2/tsccal.c | patch tests/breaks/timer-noisy-2ghz.diff | when the first two waits cannot be trusted, the part says 2 GHz: the breaker's, caught (findings 0084)
+ehsh.echo-like-bash@1 | red | pool/PART.ehsh@1/src/main.rs | s/if i > 1 { out(b" ") }/if i > 1 { out(b"  ") }/ | echo puts two blanks between words, not bash's one
+ehsh.echo-like-bash@1 | red | pool/PART.ehsh@1/src/main.rs | s/^\tout(b"\\n");$/\tout(b"");/ | echo no longer ends its line
+ehsh.echo-like-bash@1 | red | pool/PART.ehsh@1/src/main.rs | s/} else if b == b'\\\\' \&\& i < line.len() \&\& is_double_escape(line\[i\]) {/} else if false {/ | a backslash inside double quotes no longer escapes anything
+ehsh.echo-like-bash@1 | red | pool/PART.ehsh@1/src/main.rs | s/b'\\\\' if i < line.len() => {/b'\\\\' if false => {/ | a backslash outside quotes is kept instead of escaping the next byte
+ehsh.exit@1 | red | pool/PART.ehsh@1/src/main.rs | s/parse_number(cmd.word(1)) \& 0xff/(parse_number(cmd.word(1)) + 1) \& 0xff/ | exit N stops with N + 1
+ehsh.exit@1 | red | pool/PART.ehsh@1/src/main.rs | s/b"exit" => Next::Stop(exit_status(cmd, status)),/b"exit" => Next::Go(exit_status(cmd, status)),/ | exit sets the status and carries on
+ehsh.exit-mid-line@1 | red | pool/PART.ehsh@1/src/main.rs | s/stop => return stop,/_ => {}/ | an exit before a ; no longer stops the rest of its line
+ehsh.three-calls@1 | red | pool/PART.ehsh@1/src/main.rs | s/call3(1, code as usize, 0, 0);/call3(252, code as usize, 0, 0);/ | ehSh ends with exit_group, a fourth system call, not exit
+ehsh.no-memory@1 | red | pool/PART.ehsh@1/src/main.rs | s/^\t\tcall3(3, fd, buf.as_mut_ptr() as usize, buf.len())$/\t\tcall3(45, 0, 0, 0);\n\t\tcall3(3, fd, buf.as_mut_ptr() as usize, buf.len())/ | ehSh asks for memory (brk) before every read

@@ -1,0 +1,10 @@
+code       = "TST.ehsh.exit@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.ehsh.2@1"
+red_when   = "ehSh on AiOs, typed echo before, exit 3, echo after, does not print before and then exit 3, as bash 3.2.57 does"
+timeout_ms = 120000
+isolates   = "PART.ehsh@1"
+runner     = "jig/test cmd sh tests/programs/ehsh.sh exit"
+mutations  = 2

@@ -140,6 +140,25 @@ prog_flags() {
 # lifted source compiled with musl's own flags for i386, the library, the start
 # files, the headers a program sees, and the divide helper musl needs
 # (PART.divide64@1).  Only what was lifted is there to build.
+# A program in Rust (part 28, findings 0088): built with cargo from its own
+# directory, offline and locked, and with Rust's core library compiled from its
+# source in the same build (-Zbuild-std), never the copy rustup ships compiled.
+# i586, not i686: Rust's i686 core needs SSE2 for its floating point.  No C
+# library: the program makes its own system calls.  RUSTC_BOOTSTRAP=1 says out
+# loud that build-std is an unstable cargo feature.  The flags are the same
+# static, no-start-files link every other program gets.
+rust_program() {	# DIR OUT NAME: build DIR's program into OUT/NAME.bin
+	command -v cargo > /dev/null || die "missing TOOL.rust@1: no cargo on this host"
+	rm -rf "$2/rust"	# every build compiles core again, so the log shows what went in
+	# from inside the program's directory, so its rust-toolchain.toml picks the Rust
+	( cd "$1" && RUSTC_BOOTSTRAP=1 CARGO_TARGET_DIR="$(cd "$OLDPWD" && pwd)/$2/rust" \
+	RUSTFLAGS="-C relocation-model=static -C link-self-contained=no -C link-arg=-nostartfiles -C link-arg=-nostdlib -C link-arg=-Wl,--build-id=none -C link-arg=-Wl,-e,_start -C link-arg=-Wl,--gc-sections" \
+		cargo build -v --release --offline --locked \
+		--target i586-unknown-linux-musl -Zbuild-std=core,compiler_builtins ) > "$2/$3.cargo.log" 2>&1 \
+		|| die "$3: cargo did not build it: $(grep -m1 '^error' "$2/$3.cargo.log")"
+	cp "$2/rust/i586-unknown-linux-musl/release/$3" "$2/$3.bin"
+}
+
 libc_musl() {
 	m=lifted/PART.libc.musl@$2; d=$1
 	[ -f "$d/libc.a" ] && return 0
@@ -253,6 +272,12 @@ cmd_build() {
 	for prog in $progs; do
 		pdir=$(field "$(code_file "$prog")" source)
 		[ -d "$pdir" ] || die "rule 18: source $pdir is not in the pool"
+		if list_field "$(code_file "$prog")" build_depends | grep -qx 'TOOL.rust@1'; then
+			pname=$(basename "${prog#PART.}"); pname=${pname%@*}
+			rust_program "$pdir" "$out" "$pname"
+			members="$members $pname $out/$pname.bin"; summary="$summary + $prog (Rust ELF, $(wc -c < "$out/$pname.bin") bytes)"
+			continue
+		fi
 		mv=$(list_field "$(code_file "$prog")" depends | sed -n 's/^PART\.libc\.musl@\([0-9][0-9]*\)$/\1/p' | head -1)
 		if [ -n "$mv" ]; then
 			# a normal Linux program: built against musl from lifted/, linked the

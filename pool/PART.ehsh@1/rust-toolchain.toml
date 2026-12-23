@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# TOOL.rust@1: the one Rust that builds ehSh (findings 0088).  rust-src so core is
+# compiled from source in every build; no target's library is taken compiled.
+[toolchain]
+channel    = "1.97.0"
+profile    = "minimal"
+components = ["rust-src"]

@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[package]
+name = "ehsh"
+version = "1.0.0"
+edition = "2024"
+license = "GPL-2.0-only"
+
+[[bin]]
+name = "ehsh"
+path = "src/main.rs"
+test = false
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+codegen-units = 1
+debug = false
+strip = true
