@@ -1,5 +1,5 @@
 # tests/mutations-results.txt, written by jig/mutate.  Do not edit by hand.
-# run 2026-12-19T17:16Z at commit 26e0065
+# run 2026-12-23T03:59Z at commit e8c0fc5
 KILLED    hello.exact-bytes@1  one wrong letter in hello's message
 KILLED    hello.exact-bytes@1  the newline goes missing
 KILLED    hello.exact-bytes@1  one extra write before exit
@@ -79,6 +79,7 @@ KILLED    editor.status-line@1  a message pushes the commands off the bottom lin
 KILLED    fs.overwrite-clean@1  a freed zone stays marked busy: the disk leaks a block every save
 KILLED    fs.overwrite-clean@1  saving over a file no longer truncates it first
 KILLED    fs.overwrite-clean@1  truncating stops one zone short, so a 7-zone file keeps its seventh: the breaker's, clean to fsck (findings 0082, 0083)
+KILLED    fs.overwrite-clean@1  a freed zone clears its neighbour's bit in the zone map, one off: the breaker's, caught (findings 0084)
 KILLED    loader.ladder-8-editor@1  the editor flavor's kernel breaks the read system call the calculator relies on
 KILLED    ledger.human-only@1  the ledger lets a human-only change through with no decision
 KILLED    ledger.human-only@1  any name will do as the decider: a decision by a key nobody holds counts
@@ -333,119 +334,119 @@ KILLED    fix.judged@1  a look's answer is never cut, so one read of a whole fil
 KILLED    exam.bench@1  an agent run's peak context is not kept, so a run that died of room cannot be told from one that did not
 KILLED    exam.bench@1  the card shows the last try's peak, not the most any call held
 KILLED    exam.bench@1  any word is taken as how a run ended
-SKIPPED   agent.runtime@1  Bedrock's requests are signed wrong, and every paid call is refused  (the test cannot run here: not tried)
-SKIPPED   agent.runtime@1  a model that keeps stopping is reminded forever, and spends every call  (the test cannot run here: not tried)
-SKIPPED   agent.runtime@1  a model is costed at another model's price  (the test cannot run here: not tried)
-SKIPPED   agent.runtime@1  a short answer counts as no room at all  (the test cannot run here: not tried)
-SKIPPED   agent.note@1  the passing tests are not counted, so every note says none passed  (the test cannot run here: not tried)
-SKIPPED   agent.note@1  a run with a failing test is noted as a pass  (the test cannot run here: not tried)
-SKIPPED   agent.note@1  every failing test is named, and none is counted as left out  (the test cannot run here: not tried)
-SKIPPED   agent.note@1  the first failure goes to the director whole, however long  (the test cannot run here: not tried)
-SKIPPED   agent.note@1  a try that is not a number is read as 0 and a note is written  (the test cannot run here: not tried)
-SKIPPED   agent.plan@1  a key no plan has is let through, so a typo in a limit silently leaves the default  (the test cannot run here: not tried)
-SKIPPED   agent.plan@1  a gear that does not exist is taken  (the test cannot run here: not tried)
-SKIPPED   agent.plan@1  a plan that names no try cap gets 40, not the 10 findings 0027 sets  (the test cannot run here: not tried)
-SKIPPED   agent.plan@1  the commit to start from may be a branch name, which moves  (the test cannot run here: not tried)
-SKIPPED   agent.plan@1  a key given twice is refused without saying so  (the test cannot run here: not tried)
-SKIPPED   agent.chat@1  the thinking stays in the conversation and fills the context a turn at a time  (the test cannot run here: not tried)
-SKIPPED   agent.chat@1  a full context is called a cut at the reply limit, and the room it ran out of goes unseen  (the test cannot run here: not tried)
-SKIPPED   agent.chat@1  the system prompt is never sent, so the builder has no role and no rules  (the test cannot run here: not tried)
-SKIPPED   agent.chat@1  a call for a tool is read as the model stopping  (the test cannot run here: not tried)
-SKIPPED   agent.chat@1  the context is left to Ollama's default, a sixth of the card  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  the jig's copy keeps runs/, so a builder's fix is judged beside the records of earlier ones  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  a look with no why is run, and the builder reads without saying what it expects to learn  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  one read of a long file goes to the card whole and fills it  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  the newest answers are dropped too, so the builder loses what it just read  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  a fix is blamed for a test that was red before it  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  a builder may hand in a change to the test itself and have it judged  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  a fix that stops a green test from running gets past  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  a fix that prints its own PASS line beside the real FAIL is a pass  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  a hand-in's paths are not checked before they are written, so one can land outside the folder  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  a jig gone at a hand-in is taken for a failed fix, and the director spends a try on it  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  a paid builder spends past its share of the part's dollars  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  a paid builder never asks the month's cap  (the test cannot run here: not tried)
-SKIPPED   agent.build@1  a fix whose test is still red is told only that, never what the test printed, as on the clock in part 24  (the test cannot run here: not tried)
-SKIPPED   agent.direct@1  the same failure run after run never stops the part, and the tries are spent hoping  (the test cannot run here: not tried)
-SKIPPED   agent.direct@1  a failing count that holds steady is taken for progress  (the test cannot run here: not tried)
-SKIPPED   agent.direct@1  jobs that move between tests and fail the same way are called stuck  (the test cannot run here: not tried)
-SKIPPED   agent.direct@1  the director's word that the part is done is taken without the notes to show it  (the test cannot run here: not tried)
-SKIPPED   agent.direct@1  one try more than the plan allows is run  (the test cannot run here: not tried)
-SKIPPED   agent.direct@1  the fold keeps more notes whole than findings 0027 says, and fills the room it was meant to free  (the test cannot run here: not tried)
-SKIPPED   agent.direct@1  the director's hint never reaches the builder  (the test cannot run here: not tried)
-SKIPPED   agent.direct@1  the director's own spending is left out of what the part has left  (the test cannot run here: not tried)
-SKIPPED   agent.redo@1  a test that has passed is given to another builder (findings 0072)  (the test cannot run here: not tried)
-SKIPPED   agent.redo@1  a pass beside a test red from before is shown to the director as its note alone, which says fail  (the test cannot run here: not tried)
-SKIPPED   agent.redo@1  the director is not told the plan is done when its last test passes  (the test cannot run here: not tried)
-SKIPPED   agent.torn@1  a builder whose right fix turns another test red is sent back for as long as it has calls (findings 0066)  (the test cannot run here: not tried)
-SKIPPED   agent.torn@1  a builder is stopped on the second such hand-in, before it has had a try at what it broke  (the test cannot run here: not tried)
-SKIPPED   agent.torn@1  hand-ins that were not in a row are counted as if they were  (the test cannot run here: not tried)
-SKIPPED   agent.torn@1  the question shows what the other test says now as what it said before the job  (the test cannot run here: not tried)
-SKIPPED   agent.torn@1  the director gives the test to another builder after the program stopped one to ask  (the test cannot run here: not tried)
-SKIPPED   agent.bedrock@1  a key file anyone on the machine can read is used  (the test cannot run here: not tried)
-SKIPPED   agent.bedrock@1  a tool's answer is handed back against a call that was never made, and Bedrock refuses the turn  (the test cannot run here: not tried)
-SKIPPED   agent.bedrock@1  two user turns in a row, which Converse refuses  (the test cannot run here: not tried)
-SKIPPED   agent.bedrock@1  a full context on Sonnet reads as a plain stop, and room is never seen  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  a builder out of its depth never calls its friend  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  a builder calls its friend after every call once it starts, and spends its share  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  hand-ins that do not build are never counted, and the friend waits for the call count  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  a stuck director stops without calling its friend  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  every builder is given the friend's whole share, and the part can spend it many times over  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  the friend is not sent the files the builder changed  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  a briefing's quotes are never checked against the file, nor shown: the friend can brief from a guess, as on car 3's first call  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  a briefing that did not work is never followed up  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  the friend is shown what the test printed before the builder's hand-ins, not what it prints now, as on car 3's third call  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  the friend may look without end, and spend its share on one call  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  the friend's turns are never marked for Bedrock's cache, and every look pays full price for all before it  (the test cannot run here: not tried)
-SKIPPED   agent.friend@1  what Bedrock kept and read back is not costed, and the friend looks cheaper than it was  (the test cannot run here: not tried)
-SKIPPED   agent.carry@1  the change a builder starts from is on its disk but never handed in unless it changes the same file again  (the test cannot run here: not tried)
-SKIPPED   agent.carry@1  a kept run can lay any file over the builder's copy, a test among them  (the test cannot run here: not tried)
-SKIPPED   agent.carry@1  the next builder starts from a change that broke a green test  (the test cannot run here: not tried)
-SKIPPED   agent.carry@1  the next builder starts from a change that does not build  (the test cannot run here: not tried)
-SKIPPED   agent.limit@1  thinking runs on past its cap and eats the reply's limit, as it did twice on waits  (the test cannot run here: not tried)
-SKIPPED   agent.limit@1  the turn asked again after too much thinking thinks again  (the test cannot run here: not tried)
-SKIPPED   agent.limit@1  a builder that ends without handing in hands in nothing, and the director gets no note of its work  (the test cannot run here: not tried)
-SKIPPED   agent.limit@1  an edit may change a test, or a file outside pool/  (the test cannot run here: not tried)
-SKIPPED   agent.tokens@1  the model's count is read and thrown away, and code is undercounted as it was on waits  (the test cannot run here: not tried)
-SKIPPED   agent.tokens@1  a builder never learns how the model counts, and old answers stay until the card is full  (the test cannot run here: not tried)
-SKIPPED   agent.tokens@1  the loop never passes on what the model counted  (the test cannot run here: not tried)
-SKIPPED   agent.trial@1  the director is shown strategic's comments, and hands one to a builder as its hint, as on waits  (the test cannot run here: not tried)
-SKIPPED   agent.trial@1  a builder's run in a prompt trial is recorded as if it were not one  (the test cannot run here: not tried)
-SKIPPED   agent.trial@1  a run's trial is never written, and the card cannot set a trial's runs side by side  (the test cannot run here: not tried)
-SKIPPED   agent.columns@1  a builder's note leaves out its calls, its peak and its minutes, so the race has no columns to fill  (the test cannot run here: not tried)
-SKIPPED   agent.columns@1  the director's peak is never kept, and every note says it held nothing  (the test cannot run here: not tried)
-SKIPPED   agent.columns@1  the card shows no calls for any part's builders  (the test cannot run here: not tried)
-SKIPPED   agent.columns@1  the card's wall minutes are a tenth of the real ones  (the test cannot run here: not tried)
-SKIPPED   agent.plan@1  a plan that names no time cap gets the 120 minutes waits nearly ran out of, not 240  (the test cannot run here: not tried)
+KILLED    agent.runtime@1  Bedrock's requests are signed wrong, and every paid call is refused
+KILLED    agent.runtime@1  a model that keeps stopping is reminded forever, and spends every call
+KILLED    agent.runtime@1  a model is costed at another model's price
+KILLED    agent.runtime@1  a short answer counts as no room at all
+NO-BUILD  agent.note@1  the passing tests are not counted, so every note says none passed
+NO-BUILD  agent.note@1  a run with a failing test is noted as a pass
+NO-BUILD  agent.note@1  every failing test is named, and none is counted as left out
+NO-BUILD  agent.note@1  the first failure goes to the director whole, however long
+NO-BUILD  agent.note@1  a try that is not a number is read as 0 and a note is written
+NO-BUILD  agent.plan@1  a key no plan has is let through, so a typo in a limit silently leaves the default
+NO-BUILD  agent.plan@1  a gear that does not exist is taken
+NO-BUILD  agent.plan@1  a plan that names no try cap gets 40, not the 10 findings 0027 sets
+NO-BUILD  agent.plan@1  the commit to start from may be a branch name, which moves
+NO-BUILD  agent.plan@1  a key given twice is refused without saying so
+NO-BUILD  agent.chat@1  the thinking stays in the conversation and fills the context a turn at a time
+NO-BUILD  agent.chat@1  a full context is called a cut at the reply limit, and the room it ran out of goes unseen
+NO-BUILD  agent.chat@1  the system prompt is never sent, so the builder has no role and no rules
+NO-BUILD  agent.chat@1  a call for a tool is read as the model stopping
+NO-BUILD  agent.chat@1  the context is left to Ollama's default, a sixth of the card
+NO-BUILD  agent.build@1  the jig's copy keeps runs/, so a builder's fix is judged beside the records of earlier ones
+NO-BUILD  agent.build@1  a look with no why is run, and the builder reads without saying what it expects to learn
+NO-BUILD  agent.build@1  one read of a long file goes to the card whole and fills it
+NO-BUILD  agent.build@1  the newest answers are dropped too, so the builder loses what it just read
+NO-BUILD  agent.build@1  a fix is blamed for a test that was red before it
+NO-BUILD  agent.build@1  a builder may hand in a change to the test itself and have it judged
+NO-BUILD  agent.build@1  a fix that stops a green test from running gets past
+NO-BUILD  agent.build@1  a fix that prints its own PASS line beside the real FAIL is a pass
+NO-BUILD  agent.build@1  a hand-in's paths are not checked before they are written, so one can land outside the folder
+NO-BUILD  agent.build@1  a jig gone at a hand-in is taken for a failed fix, and the director spends a try on it
+NO-BUILD  agent.build@1  a paid builder spends past its share of the part's dollars
+NO-BUILD  agent.build@1  a paid builder never asks the month's cap
+NO-BUILD  agent.build@1  a fix whose test is still red is told only that, never what the test printed, as on the clock in part 24
+NO-BUILD  agent.direct@1  the same failure run after run never stops the part, and the tries are spent hoping
+NO-BUILD  agent.direct@1  a failing count that holds steady is taken for progress
+NO-BUILD  agent.direct@1  jobs that move between tests and fail the same way are called stuck
+NO-BUILD  agent.direct@1  the director's word that the part is done is taken without the notes to show it
+NO-BUILD  agent.direct@1  one try more than the plan allows is run
+NO-BUILD  agent.direct@1  the fold keeps more notes whole than findings 0027 says, and fills the room it was meant to free
+NO-BUILD  agent.direct@1  the director's hint never reaches the builder
+NO-BUILD  agent.direct@1  the director's own spending is left out of what the part has left
+NO-BUILD  agent.redo@1  a test that has passed is given to another builder (findings 0072)
+NO-BUILD  agent.redo@1  a pass beside a test red from before is shown to the director as its note alone, which says fail
+NO-BUILD  agent.redo@1  the director is not told the plan is done when its last test passes
+NO-BUILD  agent.torn@1  a builder whose right fix turns another test red is sent back for as long as it has calls (findings 0066)
+NO-BUILD  agent.torn@1  a builder is stopped on the second such hand-in, before it has had a try at what it broke
+NO-BUILD  agent.torn@1  hand-ins that were not in a row are counted as if they were
+NO-BUILD  agent.torn@1  the question shows what the other test says now as what it said before the job
+NO-BUILD  agent.torn@1  the director gives the test to another builder after the program stopped one to ask
+NO-BUILD  agent.bedrock@1  a key file anyone on the machine can read is used
+NO-BUILD  agent.bedrock@1  a tool's answer is handed back against a call that was never made, and Bedrock refuses the turn
+NO-BUILD  agent.bedrock@1  two user turns in a row, which Converse refuses
+NO-BUILD  agent.bedrock@1  a full context on Sonnet reads as a plain stop, and room is never seen
+NO-BUILD  agent.friend@1  a builder out of its depth never calls its friend
+NO-BUILD  agent.friend@1  a builder calls its friend after every call once it starts, and spends its share
+NO-BUILD  agent.friend@1  hand-ins that do not build are never counted, and the friend waits for the call count
+NO-BUILD  agent.friend@1  a stuck director stops without calling its friend
+NO-BUILD  agent.friend@1  every builder is given the friend's whole share, and the part can spend it many times over
+NO-BUILD  agent.friend@1  the friend is not sent the files the builder changed
+NO-BUILD  agent.friend@1  a briefing's quotes are never checked against the file, nor shown: the friend can brief from a guess, as on car 3's first call
+NO-BUILD  agent.friend@1  a briefing that did not work is never followed up
+NO-BUILD  agent.friend@1  the friend is shown what the test printed before the builder's hand-ins, not what it prints now, as on car 3's third call
+NO-BUILD  agent.friend@1  the friend may look without end, and spend its share on one call
+NO-BUILD  agent.friend@1  the friend's turns are never marked for Bedrock's cache, and every look pays full price for all before it
+NO-BUILD  agent.friend@1  what Bedrock kept and read back is not costed, and the friend looks cheaper than it was
+NO-BUILD  agent.carry@1  the change a builder starts from is on its disk but never handed in unless it changes the same file again
+NO-BUILD  agent.carry@1  a kept run can lay any file over the builder's copy, a test among them
+NO-BUILD  agent.carry@1  the next builder starts from a change that broke a green test
+NO-BUILD  agent.carry@1  the next builder starts from a change that does not build
+NO-BUILD  agent.limit@1  thinking runs on past its cap and eats the reply's limit, as it did twice on waits
+NO-BUILD  agent.limit@1  the turn asked again after too much thinking thinks again
+NO-BUILD  agent.limit@1  a builder that ends without handing in hands in nothing, and the director gets no note of its work
+NO-BUILD  agent.limit@1  an edit may change a test, or a file outside pool/
+NO-BUILD  agent.tokens@1  the model's count is read and thrown away, and code is undercounted as it was on waits
+NO-BUILD  agent.tokens@1  a builder never learns how the model counts, and old answers stay until the card is full
+NO-BUILD  agent.tokens@1  the loop never passes on what the model counted
+NO-BUILD  agent.trial@1  the director is shown strategic's comments, and hands one to a builder as its hint, as on waits
+NO-BUILD  agent.trial@1  a builder's run in a prompt trial is recorded as if it were not one
+NO-BUILD  agent.trial@1  a run's trial is never written, and the card cannot set a trial's runs side by side
+NO-BUILD  agent.columns@1  a builder's note leaves out its calls, its peak and its minutes, so the race has no columns to fill
+NO-BUILD  agent.columns@1  the director's peak is never kept, and every note says it held nothing
+NO-BUILD  agent.columns@1  the card shows no calls for any part's builders
+NO-BUILD  agent.columns@1  the card's wall minutes are a tenth of the real ones
+NO-BUILD  agent.plan@1  a plan that names no time cap gets the 120 minutes waits nearly ran out of, not 240
 KILLED    exam.control@1  the exam's runner changes under the race, and the control is no longer the control
 KILLED    exam.control@1  the fix runner changes under the race, and the waits runs are no longer comparable
 KILLED    share.waits@2  the wait runs with interrupts off again, so the stopwatch freezes while a program waits for a key
 KILLED    share.waits@2  the old prompts' dodge (findings 0029 item 6): the waiting program is stopped so the others run, and its byte never reaches it
 SURVIVED  share.waits@1  the old prompts' dodge (findings 0029 item 6): nothing is typed, so a waiter that was stopped looks like one still waiting; TST.share.waits@2 catches it  (known, written down)
-SKIPPED   agent.lift@1  a lifter may write any file it names, not only the one the part asks for  (the test cannot run here: not tried)
-SKIPPED   agent.lift@1  a lift passes without one of the part's tests passing  (the test cannot run here: not tried)
-SKIPPED   agent.lift@1  an argument with a ; and a space reaches the shell on the jig  (the test cannot run here: not tried)
-SKIPPED   agent.lift@1  the lifter is never shown the fixed header jig/sit shows a model  (the test cannot run here: not tried)
-SKIPPED   agent.lift@1  a lift is spent on an item whose hand lift does not pass its own tests  (the test cannot run here: not tried)
-SKIPPED   agent.lift@1  a director on an exam plan is told only the item, and asks strategic for the tests, as on the first race run  (the test cannot run here: not tried)
-SKIPPED   agent.lift@1  a lift that does not build is told only that the build failed, never what the compiler said, as on the timer in the race  (the test cannot run here: not tried)
-SKIPPED   agent.lift@1  a lifter is told only what a test printed, never the test, and goes looking for it in Linux, as on the timer  (the test cannot run here: not tried)
-SKIPPED   agent.lift@1  a lifter given the last lifter's run starts from nothing, as every timer lifter did  (the test cannot run here: not tried)
-SKIPPED   agent.lift@1  the director never passes the last lifter's file on, and what one lifter learned is lost to the next  (the test cannot run here: not tried)
-SKIPPED   agent.lift@1  a lifter is never told what is true of the machine its test boots, as the timer's 3090 never knew the jig's 8254 was slow to read  (the test cannot run here: not tried)
+NO-BUILD  agent.lift@1  a lifter may write any file it names, not only the one the part asks for
+NO-BUILD  agent.lift@1  a lift passes without one of the part's tests passing
+NO-BUILD  agent.lift@1  an argument with a ; and a space reaches the shell on the jig
+NO-BUILD  agent.lift@1  the lifter is never shown the fixed header jig/sit shows a model
+NO-BUILD  agent.lift@1  a lift is spent on an item whose hand lift does not pass its own tests
+NO-BUILD  agent.lift@1  a director on an exam plan is told only the item, and asks strategic for the tests, as on the first race run
+NO-BUILD  agent.lift@1  a lift that does not build is told only that the build failed, never what the compiler said, as on the timer in the race
+NO-BUILD  agent.lift@1  a lifter is told only what a test printed, never the test, and goes looking for it in Linux, as on the timer
+NO-BUILD  agent.lift@1  a lifter given the last lifter's run starts from nothing, as every timer lifter did
+NO-BUILD  agent.lift@1  the director never passes the last lifter's file on, and what one lifter learned is lost to the next
+NO-BUILD  agent.lift@1  a lifter is never told what is true of the machine its test boots, as the timer's 3090 never knew the jig's 8254 was slow to read
 KILLED    tester.counts@1  a breakage of a test that was skipped is counted with the failures (findings 0075)
 KILLED    tester.counts@1  every breakage whose test printed a line is called caught
 KILLED    tester.counts@1  a run where a test never ran ends green
 KILLED    tester.counts@1  the verdict is read from the first line of any test, not the test's own
-SKIPPED   agent.break@1  a break of any size is run: the leash has no length  (the test cannot run here: not tried)
-SKIPPED   agent.break@1  a break the test caught is recorded as one it missed  (the test cannot run here: not tried)
-SKIPPED   agent.break@1  a break the test missed is recorded as caught  (the test cannot run here: not tried)
-SKIPPED   agent.break@1  the breaker may change the test it is breaking for  (the test cannot run here: not tried)
-SKIPPED   agent.break@1  a break with no reason is run  (the test cannot run here: not tried)
-SKIPPED   agent.break@1  a test that is red already is handed to the breaker  (the test cannot run here: not tried)
-SKIPPED   agent.break@1  a copy that would not compile counts as a break the test caught  (the test cannot run here: not tried)
-SKIPPED   agent.break@1  the whole suite is run for each break  (the test cannot run here: not tried)
-SKIPPED   agent.break@1  a break that changes nothing is run, and survives  (the test cannot run here: not tried)
-SKIPPED   agent.break@1  the breaker's own words stand where the test's line should  (the test cannot run here: not tried)
+NO-BUILD  agent.break@1  a break of any size is run: the leash has no length
+NO-BUILD  agent.break@1  a break the test caught is recorded as one it missed
+NO-BUILD  agent.break@1  a break the test missed is recorded as caught
+NO-BUILD  agent.break@1  the breaker may change the test it is breaking for
+NO-BUILD  agent.break@1  a break with no reason is run
+NO-BUILD  agent.break@1  a test that is red already is handed to the breaker
+NO-BUILD  agent.break@1  a copy that would not compile counts as a break the test caught
+NO-BUILD  agent.break@1  the whole suite is run for each break
+NO-BUILD  agent.break@1  a break that changes nothing is run, and survives
+NO-BUILD  agent.break@1  the breaker's own words stand where the test's line should
 KILLED    tester.patch@1  a diff from anywhere in the repo is put on the copy
 KILLED    tester.patch@1  a saved diff is never put on the copy
 KILLED    gate.elf-two-shares@1  a switch no longer puts back the next program's own low edge of mapped memory (the breaker's, caught)
@@ -456,17 +457,27 @@ KILLED    gate.elf-float-shares@1  the first program starts with the x87 control
 KILLED    gate.elf-float-shares@1  the same wrong control word for every program after the first
 KILLED    gate.elf-xmm-shares@1  a program that ends leaves the next one its SSE registers: the two lines the 3090 wrote in part 24, taken out by the 3090 (the breaker's, caught)
 KILLED    gate.elf-clock-shares@1  clock_gettime64 answers nanoseconds ten times too large (the breaker's, caught)
-SKIPPED   tester.sweep@1  a break another test caught is called a hole  (the test cannot run here: not tried)
-SKIPPED   tester.sweep@1  what was red before the break is counted as catching it  (the test cannot run here: not tried)
-SKIPPED   tester.sweep@1  a test already in the tally is run again  (the test cannot run here: not tried)
-SKIPPED   tester.sweep@1  a sweep whose jig went away writes a line and carries on  (the test cannot run here: not tried)
-SKIPPED   tester.sweep@1  a test of a tool is handed to the breaker  (the test cannot run here: not tried)
-SKIPPED   tester.sweep@1  the judged breaks are not kept  (the test cannot run here: not tried)
-SKIPPED   tester.sweep@1  a break its own test missed is called caught, and never given the whole suite  (the test cannot run here: not tried)
+NO-BUILD  tester.sweep@1  a break another test caught is called a hole
+NO-BUILD  tester.sweep@1  what was red before the break is counted as catching it
+NO-BUILD  tester.sweep@1  a test already in the tally is run again
+NO-BUILD  tester.sweep@1  a sweep whose jig went away writes a line and carries on
+NO-BUILD  tester.sweep@1  a test of a tool is handed to the breaker
+NO-BUILD  tester.sweep@1  the judged breaks are not kept
+NO-BUILD  tester.sweep@1  a break its own test missed is called caught, and never given the whole suite
 KILLED    tester.counts@1  a copy whose test says its build had failed, in the words most runners use, is counted as caught
-SKIPPED   agent.break@1  a break whose test says its build had failed, in the words most runners use, is counted as caught  (the test cannot run here: not tried)
+NO-BUILD  agent.break@1  a break whose test says its build had failed, in the words most runners use, is counted as caught
 KILLED    timer.unmeasured@1  when the measurement fails, the part says 2 GHz: the breaker's, which every test missed until this one
 KILLED    timer.unmeasured@1  when the measurement fails, the part says 1 kHz rather than 0
 KILLED    timer.noisy@1  when the first two waits cannot be trusted, the part says 1 kHz: the breaker's, which got past timer.unmeasured@1 (findings 0082)
 KILLED    timer.noisy@1  the part settles for an error sixteen times Linux's 500 ppm
-# 307 killed, 0 survived unexpectedly, 6 known survivors, 0 no-ops, 1 no-builds, 155 skipped (not tried here), 0 not run
+KILLED    timer.noisy@1  when the first two waits cannot be trusted, the part says 2 GHz: the breaker's, caught (findings 0084)
+KILLED    ehsh.echo-like-bash@1  echo puts two blanks between words, not bash's one
+KILLED    ehsh.echo-like-bash@1  echo no longer ends its line
+KILLED    ehsh.echo-like-bash@1  a backslash inside double quotes no longer escapes anything
+KILLED    ehsh.echo-like-bash@1  a backslash outside quotes is kept instead of escaping the next byte
+KILLED    ehsh.exit@1  exit N stops with N + 1
+KILLED    ehsh.exit@1  exit sets the status and carries on
+KILLED    ehsh.exit-mid-line@1  an exit before a ; no longer stops the rest of its line
+KILLED    ehsh.three-calls@1  ehSh ends with exit_group, a fourth system call, not exit
+KILLED    ehsh.no-memory@1  ehSh asks for memory (brk) before every read
+# 322 killed, 0 survived unexpectedly, 6 known survivors, 0 no-ops, 109 no-builds, 43 skipped (not tried here), 0 not run

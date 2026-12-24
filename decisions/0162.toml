@@ -1,0 +1,11 @@
+id      = "0162"
+date    = 2026-12-24
+kind    = "tests"
+touches = ["tests/programs/agent.sh", "agent/make", "findings/0088.md", "tests/results.txt", "tests/mutations-results.txt", "tests/referee-results.txt"]
+asked   = "The jig's first run with Rust on it, at e8c0fc5: ehSh's five tests pass under KVM and its nine mutations are all caught, but 18 tests that skipped before (the agent's, built and tested in WSL, and the sweep) now fail, because rustup's cargo is on the path and has no default Rust.  The runner and agent/make ask whether cargo runs, not whether it is there, and skip as before (findings 0088 item 12).  The run's three results files come in with it."
+options = ["ask whether cargo runs", "give the jig a default Rust and run the agent's tests there", "leave them red"]
+default = "ask whether cargo runs"
+chose   = "ask whether cargo runs"
+why     = "The agent lives in WSL by findings 0027; the jig's Rust is for ehSh alone, pinned in its own folder.  A skip that turned red because a tool appeared is the check asking the wrong question.  Drafted by Claude as architect (\"You're the director. You decide on architectural stuff\"); Chris signs the commit."
+by      = "KEY.chris@1"
+drafted = "Claude"

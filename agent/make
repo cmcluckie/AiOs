@@ -8,7 +8,7 @@
 #   sh agent/make       exit 0 built, 1 it did not build, 2 no cargo here
 set -u
 cd "$(dirname "$0")/.."
-command -v cargo > /dev/null || { echo "make: no cargo here; in WSL: curl https://sh.rustup.rs -sSf | sh" >&2; exit 2; }
+cargo --version > /dev/null 2>&1 || { echo "make: no cargo here; in WSL: curl https://sh.rustup.rs -sSf | sh" >&2; exit 2; }	# one that runs (findings 0088 item 12)
 mkdir -p out/agent
 CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/.cache/aios/agent}; export CARGO_TARGET_DIR
 RUSTFLAGS="-D warnings" cargo build --release --locked --manifest-path agent/Cargo.toml || exit 1

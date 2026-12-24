@@ -29,7 +29,9 @@
 set -u
 cd "$(dirname "$0")/../.."
 fail() { echo "$*"; exit 1; }
-command -v cargo > /dev/null || { echo "no cargo here: the agent is built and tested in WSL, not on the jig"; exit 2; }
+# a cargo that runs, not just one on the path: the jig has rustup for ehSh, with no
+# default Rust, so its cargo answers only inside pool/PART.ehsh@1 (findings 0088 item 12)
+cargo --version > /dev/null 2>&1 || { echo "no cargo here: the agent is built and tested in WSL, not on the jig"; exit 2; }
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 [ -f agent/Cargo.toml ] || fail "the agent does not build: there is no agent/Cargo.toml"
 CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/.cache/aios/agent}; export CARGO_TARGET_DIR
