@@ -14,7 +14,7 @@ button.done{background:#fff;color:#0a66c2}
 <div id="post-body" class="text">
 AiOs, part 28 (Kernel code: 1102 lines). "Bash isn't the code anymore.  It's the test."...
 
-The plan was to run bash on AiOs.  The real one, version 3.2, the last one under the licence AiOs uses, and the one Apple kept on every Mac for years before it switched to zsh.
+The plan was to run bash on AiOs.  The real one, version 3.2, the last one under the licence AiOs uses, and the one Apple kept on every Mac for years before it made zsh the default.
 
 Then I looked at it.  137,500 lines.  Not even in a repository, just a tarball and 57 patch files, and some functions run for thousands of lines.  Every line in AiOs needs a written reason.  I wasn't writing 137,500 of them.
 
@@ -42,7 +42,7 @@ The whole repo: https://github.com/cmcluckie/aios
 <div id="article-body">
 <p><em>The story behind AiOs, part 28.</em></p>
 <h2>The plan was bash</h2>
-<p>Last week I said I was going back to building the OS, one a week.  This is a five-part series, and I want the builder to do something huge in it.  The builder is the part of AiOs that takes the list of what a machine needs and turns it into something that boots.  A shell felt right.  It's the first thing you see on any Unix machine.  It's the thing that makes an operating system feel like one.</p>
+<p>Last week I said I was going back to building the OS, one a week.  This is a five-part series, and I want the builder to do something huge in it.  The builder is the part of AiOs that takes the list of what a machine needs and turns it into something that boots.  This first part is the setup, and Claude wrote it by hand.  The builder takes over next.  A shell felt right.  It's the first thing you see on any Unix machine.  It's the thing that makes an operating system feel like one.</p>
 <p>And I wanted bash.  Not because I love it.  I don't.  But I love the story.</p>
 <p>Bash 4.0 came out in 2009 under version 3 of the GPL.  AiOs is GPL version 2 only, Linux's licence, and the two don't mix.  So the last bash I could take is 3.2, from 2006.  Apple got stuck in the same spot.  The Mac shipped bash 3.2 for years, patched but frozen, and then in 2019 Catalina made zsh the default for new accounts.  Apple never said why, but the licence is the reading everybody landed on.</p>
 <h2>137,500 lines</h2>
@@ -51,20 +51,21 @@ The whole repo: https://github.com/cmcluckie/aios
 <p>And it isn't in a repository.  Everything else AiOs has taken came from git, pinned to one commit, so anyone can go back and get the exact same lines.  Bash comes as a tarball and a pile of patch files mailed out over the years.  That's not a knock on the maintainer.  One person has kept the world's shell going for more than thirty years.  It's just how GNU did things before git existed.</p>
 <p>But some of those functions are thousands of lines long.  The rule in AiOs is that every line needs a reason that traces back to a purpose.  I want one function, one purpose.  Not a blob.  I was not going to write 137,500 reasons.</p>
 <h2>How small can a shell be?</h2>
-<p>Tiny, it turns out.  Ken Thompson's first Unix shell, in 1971, was small enough to read in one sitting.  MIT teaches operating systems with one called xv6, and its shell runs programs, pipes and redirection in about 500 lines.  Read a line, cut it into words, run it.  That's a shell.  Everything else bash has is thirty years of things piled on top.  ehSh's first version, as it turns out, is 304 lines.</p>
+<p>Tiny, it turns out.  Ken Thompson's first Unix shell, in 1971, was small enough to read in one sitting.  MIT teaches operating systems with one called xv6, and its shell runs programs, pipes and redirection in about 500 lines.  Read a line, cut it into words, run it.  That's a shell.  Everything else bash has is thirty years of things piled on top.</p>
 <p>So I said let's write our own from nothing, and steal heavily.  We took xv6's design, not its lines.  That matters here.  One line copied from somebody else and the whole thing has to live in the lifted folder, with a record of where it came from.  Take only the idea and it's ours, and xv6 gets the credit.</p>
 <h2>Bash is the test</h2>
-<p>Here's the part I love.  Bash doesn't come in as code.  It comes in as the test.</p>
+<p>Here's the part I love.  Bash isn't the code anymore.  It's the test.</p>
 <p>Claude typed lines into real bash 3.2.57 and kept exactly what it printed, byte for byte, in the repo.  Our shell's tests type the same lines into ours, on AiOs, and compare.  One byte off and it's red.  Michael Feathers has a name for this, from his 2004 book Working Effectively with Legacy Code: characterization tests.  Before you replace something old, you pin down exactly what it does.</p>
 <p>And it only has to match the parts somebody asked for.  Bash has thirty years of features.  The ones no purpose asks for just never come in.</p>
 <h2>ehSh</h2>
-<p>It needed a name.  "ash" was my first thought, and it's taken, by the Almquist shell, the one Ubuntu's dash comes from.  I said eh.  Canadian, and AiOs is already pronounced "eh-ohs."  Then I typed it out and it was ehSh.  Eh, and sh, which is what shells have been called since Thompson's.  Claude couldn't find another shell by either name.</p>
+<p>It needed a name.  "ash" was my first thought, and it's taken, by the Almquist shell, the one Ubuntu's dash comes from.  I said eh.  Canadian, and AiOs is already pronounced "eh-ohs."  Then I typed it out and it was ehSh.  Eh, and sh, which is what every shell since Thompson's has been called.  Claude couldn't find another shell by either name.</p>
 <p>Version one knows two commands: echo and exit.  That sounds like nothing, but most of a shell is in the cutting up.  Blanks between words.  Single quotes, where everything is kept as is.  Double quotes, where a backslash only escapes four characters.  A backslash on its own.  Semicolons to put two commands on one line.  Bash has rules for all of it, and ehSh follows them.</p>
 <p>It's 304 lines of Rust, 14,356 bytes built, and it asks the system for three things: read, write and exit.</p>
 <h2>The test that stayed green</h2>
 <p>Every test in AiOs has to be able to go red.  So we break the code on purpose and check that the test notices.</p>
 <p>The echo test typed ten lines.  One break got through.  Claude switched off the rule for backslashes inside double quotes, and the test stayed green.  Not one of the test lines had a backslash inside double quotes.  The test was checking exactly what we'd thought of, and nothing else.</p>
-<p>So the test got an eleventh line: <code>echo "say \"hi\" \\ \d"</code>.  Bash prints <code>say "hi" \ \d</code>.  The break went red.  Nine breaks now, and all nine get caught.</p>
+<p>So the test got an eleventh line: <code>echo "say \"hi\" \\ \d"</code>.  Bash prints <code>say "hi" \ \d</code>.  The break went red.  Across all five tests there are now nine deliberate breaks, and every one gets caught.</p>
+<p>The same night, the jig did it to me again.  Putting Rust on it turned 18 other tests red.  They're meant to skip on the jig, and they checked whether cargo was there.  Now it was, but it only works inside ehSh's folder.  Same lesson as the backslash: the test was checking what we'd thought of, not what we meant.  It now asks whether cargo runs, not whether it's there.</p>
 <h2>What Rust needed</h2>
 <p>This is the first program on AiOs that isn't C.  AiOs says new things start in Rust.  Getting there took four things.  One broke a rule.  The other three were just snags.</p>
 <p>The rule first.  Rust ships its core library already compiled.  AiOs is source only, nothing pre-compiled.  So the builder now compiles Rust's core library from Rust's own source, every single build.  That uses a feature Rust still calls unstable, and turning it on takes a flag that says so out loud.  I like that.  It doesn't pretend.</p>
@@ -74,8 +75,8 @@ The whole repo: https://github.com/cmcluckie/aios
 <h2>Everything with a purpose.  How very 2026.</h2>
 <p>This month Anthropic, the company behind Claude, put out a research language called Rattle.  You write down what each function promises, and the tools prove it, all the way down to the machine code.  <a href="https://thenewstack.io/anthropic-rattle-verified-language/">The New Stack has the story.</a>  Proofs aren't what AiOs does.  AiOs asks every line why, and backs the answer with a test that can fail.  But every piece with a stated purpose?  AiOs has been asking since October 10.  How very 2026.</p>
 <h2>Who wrote it, and where it ran</h2>
-<p>Honest bit.  Claude wrote this first version by hand, in one night.  The builder didn't.  This part is the setup: why bash got dropped, what ehSh is held to, and what Rust needed.</p>
-<p>It was built in Claude's workspace, under software emulation, and then run again on the jig, under KVM, which is the run that counts.  All five tests passed there, and all nine breaks were caught.  Putting Rust on the jig also turned 18 other tests red that night.  Those tests are meant to skip on the jig, and they checked whether cargo was there.  Now it was, but it only works inside ehSh's folder.  The check now asks whether cargo runs, not whether it's there.  Two things are written down as not right yet.  The kernel ehSh runs on hands memory to every program whether it wants it or not, so ehSh's petition has to list memory, even though ehSh never asks for a byte.  A test checks that it never does.  And the referee, the part that checks every program before it's built, can read C but not Rust yet.</p>
+<p>Honest bit, again.  Claude wrote this first version by hand, in one night.  The builder didn't.</p>
+<p>It was built in Claude's workspace, under software emulation, and then run again on the jig, under KVM, which is the run that counts.  All five tests passed there, and all nine breaks were caught.  Two things are written down as not right yet.  The kernel ehSh runs on hands memory to every program whether it wants it or not, so ehSh's petition has to list memory, even though ehSh never asks for a byte.  A test checks that it never does.  And the referee, the part that checks every program before it's built, can read C but not Rust yet.</p>
 <p>Next is the big one.  A shell has to start other programs and wait for them to finish, and AiOs can't do that yet.  That's the builder's job from here.</p>
 <h2>What this part added</h2>
 <p>A reference.  When an AI writes the replacement, the old system is how you check it.  Nobody has to trust that ehSh is "basically bash."  The test says exactly how much of bash it is, line by line, and goes red the moment it isn't.</p>
