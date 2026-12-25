@@ -1,0 +1,10 @@
+code       = "TST.ehsh.still-echoes@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.ehsh.7@1"
+red_when   = "ehSh at @2 on AiOs, typed the eleven lines of tests/fixtures/ehsh/echo.in, or echo before, exit 3, echo after, does not put on the console exactly what bash 3.2.57 did for them, as @1 does"
+timeout_ms = 180000
+isolates   = "PART.ehsh@2"
+runner     = "jig/test cmd sh tests/programs/ehsh-run.sh still-echoes"
+mutations  = 1

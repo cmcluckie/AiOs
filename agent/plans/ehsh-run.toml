@@ -1,0 +1,28 @@
+# Part 29 (petition 0018, findings 0089): ehSh runs another program, the Unix
+# way.  Typed "cat one", ehSh forks, its copy execve's Berkeley's cat from the
+# flavor's boot archive, and ehSh wait4's for it, then reads its next line; the
+# console must be byte for byte what bash 3.2.57 printed running the same cat on
+# the same file.  PART.loader@12, PART.gate@4 and PART.ehsh@2 start as @11, @3
+# and @1 copied unchanged; the code goes there and nowhere else.  Only the first
+# program in the archive runs at boot (rule 19 with CAP.proc.run, decision 0163);
+# no timer, no sharing: while ehSh waits, only its copy runs.  Linux's numbers:
+# fork 2, execve 11, wait4 114.
+# The 3090 alone, on a short lease (Chris, 2026-12-24): no friend, no dollars,
+# four hours.  When the lease runs out, Claude finishes it and the post says so.
+# The tests in the order a director should take them: still-echoes (the kernel
+# boots the first program of an archive), runs-cat (fork, execve, wait4),
+# unix-way (ehSh's own calls), cat-status (the status through wait4).
+part       = "PART.loader@12, PART.gate@4, PART.ehsh@2: ehSh starts cat with fork, execve and wait4 and waits for it (part 29)"
+tests      = ["ehsh.still-echoes@1", "ehsh.runs-cat@1", "ehsh.unix-way@1", "ehsh.cat-status@1"]
+at         = "0000000"   # set to this plan's commit once it is signed
+budget_usd = 0
+max_tries  = 10
+max_minutes = 240
+
+[gear]
+tactical = 1
+builders = 1
+
+[prompts]
+director = "director@3"
+builder  = "builder@2"

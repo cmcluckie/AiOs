@@ -342,7 +342,7 @@ static int cmd_check(const char *flavor)
 				if (!strcmp(rows[r].b, "dependency")) {
 					char cf[PATHL]; code_file(rows[r].code, cf, sizeof cf);
 					int ne = list(cf, "exposes", ex, 64);
-					for (int e = 0; e < ne; e++) if (!strncmp(ex[e], "CAP.cpu.share@", 14)) ok = 1;
+					for (int e = 0; e < ne; e++) if (!strncmp(ex[e], "CAP.cpu.share@", 14) || !strncmp(ex[e], "CAP.proc.run@", 13)) ok = 1;
 				}
 			}
 			free(t);
@@ -350,8 +350,9 @@ static int cmd_check(const char *flavor)
 		if (!loader[0]) loader_for(primaries, np, loader);
 		code_file(loader, lf, sizeof lf);
 		int ne = list(lf, "exposes", ex, 64);
-		for (int i = 0; i < ne; i++) if (!strncmp(ex[i], "CAP.cpu.share@", 14)) ok = 1;
-		if (!ok) die("rule 19: flavor %s needs %d programs on one machine; %s runs one (CAP.cpu.share, plan 9.6)", flavor, np, loader);
+		/* CAP.proc.run: only the first runs at boot, and it starts the others (part 29) */
+		for (int i = 0; i < ne; i++) if (!strncmp(ex[i], "CAP.cpu.share@", 14) || !strncmp(ex[i], "CAP.proc.run@", 13)) ok = 1;
+		if (!ok) die("rule 19: flavor %s needs %d programs on one machine; %s runs one (CAP.cpu.share, plan 9.6, or CAP.proc.run, part 29)", flavor, np, loader);
 	}
 	printf("flavor %s: buildable on %s, program", flavor, machine);
 	for (int i = 0; i < np; i++) printf(" %s", primaries[i]);

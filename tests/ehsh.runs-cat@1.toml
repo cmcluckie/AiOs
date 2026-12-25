@@ -1,0 +1,10 @@
+code       = "TST.ehsh.runs-cat@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.ehsh.5@1"
+red_when   = "ehSh on AiOs (the ehsh-cat flavor), typed cat one, echo after and Ctrl+D, does not put on the console exactly tests/fixtures/ehsh/runs-cat.bash-3.2.57.out, bash 3.2.57's answer with the same cat and the same file, then exit 0"
+timeout_ms = 180000
+isolates   = "PART.ehsh@2"
+runner     = "jig/test cmd sh tests/programs/ehsh-run.sh runs-cat"
+mutations  = 2

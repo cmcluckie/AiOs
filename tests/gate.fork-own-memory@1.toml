@@ -1,0 +1,10 @@
+code       = "TST.gate.fork-own-memory@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.gate.25@1"
+red_when   = "ehSh on AiOs, typed cat one and then echo after, does not carry on after cat has ended exactly as bash 3.2.57 does: the file, then after, then exit 0"
+timeout_ms = 180000
+isolates   = "PART.gate@4"
+runner     = "jig/test cmd sh tests/programs/ehsh-run.sh runs-cat"
+mutations  = 0

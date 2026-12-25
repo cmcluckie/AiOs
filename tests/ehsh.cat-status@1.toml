@@ -1,0 +1,10 @@
+code       = "TST.ehsh.cat-status@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.ehsh.5@1"
+red_when   = "ehSh on AiOs, typed cat none one and exit, does not put on the console exactly bash 3.2.57's answer (cat's complaint about none, then the file) and then exit 1, cat's status taken as ehSh's"
+timeout_ms = 180000
+isolates   = "PART.ehsh@2"
+runner     = "jig/test cmd sh tests/programs/ehsh-run.sh cat-status"
+mutations  = 2

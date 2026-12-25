@@ -1,0 +1,10 @@
+code       = "TST.ehsh.unix-way@1"
+status     = "draft"
+admitted   = ""
+retired_by = ""
+binds      = "SPEC.ehsh.6@1"
+red_when   = "ehSh, run on this host's Linux under strace with cat one, does not call fork, then execve in the copy and wait4 in itself, or calls anything else but read, write and exit itself, or links anything it did not compile in that build"
+timeout_ms = 300000
+isolates   = "PART.ehsh@2"
+runner     = "jig/test cmd sh tests/programs/ehsh-run.sh unix-way"
+mutations  = 2

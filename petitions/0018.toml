@@ -1,0 +1,145 @@
+# Petition 0018: ehSh runs another program (part 29, findings 0089): typed
+# "cat one", it starts Berkeley's cat the Unix way, fork, execve, wait4, and
+# reads its next line once cat has ended.  Held byte for byte to bash 3.2.57
+# running the same cat on the same file.  CAP.proc.run@1 is new: no code
+# reaches it today: PART.loader@12 and PART.gate@4 are @11 and @3 copied
+# unchanged, and PART.ehsh@2 is @1, for the 3090 to make answer fork, execve
+# and wait4 (agent/plans/ehsh-run.toml).  Drafted by Claude.
+[petition]
+id         = "0018"
+purpose    = "PUR.0013@1"
+submitted  = 2026-12-24
+submitter  = "KEY.chris@1"
+expires    = 2027-06-24
+supersedes = ""
+status     = "pending"
+
+[[capability]]
+code   = "CAP.tty.write@1"
+reason = "SPEC.ehsh.5@1"
+scope  = "console0"
+
+[[capability]]
+code   = "CAP.tty.read@1"
+reason = "SPEC.ehsh.5@1"
+scope  = "console0"
+
+[[capability]]
+code   = "CAP.proc.exit@1"
+reason = "SPEC.ehsh.5@1"
+scope  = ""
+
+[[capability]]
+code   = "CAP.proc.run@1"
+reason = "SPEC.ehsh.5@1"
+scope  = "cat"
+
+[[capability]]
+code   = "CAP.fs.read@1"
+reason = "SPEC.cat.3@1"
+scope  = ""
+
+[[capability]]
+code   = "CAP.mem.alloc@1"
+reason = "SPEC.cat.4@1"
+scope  = ""
+
+[[capability]]
+code   = "CAP.cpu.ring3@1"
+reason = "SPEC.gate.25@1"
+scope  = ""
+
+[[capability]]
+code   = "CAP.dev.serial@1"
+reason = "SPEC.machine.6@1"
+scope  = ""
+
+[[capability]]
+code   = "CAP.dev.disk@1"
+reason = "SPEC.disk.1@1"
+scope  = ""
+
+[[component]]
+code     = "PART.ehsh@2"
+role     = "primary"
+admitted = false
+
+[[component]]
+code     = "PART.cat@1"
+role     = "primary"
+admitted = false
+
+[[component]]
+code     = "PART.libc.musl@1"
+role     = "dependency"
+admitted = false
+
+[[component]]
+code     = "PART.divide64@1"
+role     = "dependency"
+admitted = false
+
+[[component]]
+code     = "TOOL.rust@1"
+role     = "toolchain"
+admitted = false
+
+[[component]]
+code     = "TOOL.c@1"
+role     = "toolchain"
+admitted = false
+
+[[component]]
+code     = "PART.loader@12"
+role     = "boot"
+admitted = false
+
+[[component]]
+code     = "PART.gate@4"
+role     = "dependency"
+admitted = false
+
+[[component]]
+code     = "PART.archive.cpio@1"
+role     = "dependency"
+admitted = false
+
+[[component]]
+code     = "PART.serial.8250@2"
+role     = "dependency"
+admitted = false
+
+[[component]]
+code     = "PART.fs.minix@2"
+role     = "dependency"
+admitted = false
+
+[[component]]
+code     = "PART.disk.ata-pio@1"
+role     = "dependency"
+admitted = false
+
+[[component]]
+code     = "MACHINE.serial-disk@2"
+role     = "machine"
+admitted = false
+
+[[component]]
+code     = "TOOL.qemu@1"
+role     = "machine"
+admitted = false
+
+[[test]]
+code = "TST.ehsh.runs-cat@1"
+
+[[test]]
+code = "TST.ehsh.cat-status@1"
+
+[[test]]
+code = "TST.ehsh.unix-way@1"
+
+[[test]]
+code = "TST.ehsh.still-echoes@1"
+
+[[test]]
+code = "TST.gate.fork-own-memory@1"

@@ -1,0 +1,12 @@
+id      = "0163"
+date    = 2026-12-24
+kind    = "petitions"
+touches = ["petitions/0018.toml", "flavors/ehsh-cat.toml", "index/cap/proc.run@1.toml", "specs/ehsh.5@1.toml", "specs/ehsh.6@1.toml", "specs/ehsh.7@1.toml", "specs/gate.25@1.toml", "tests/gate.fork-own-memory@1.toml", "tests/ehsh.runs-cat@1.toml", "tests/ehsh.cat-status@1.toml", "tests/ehsh.unix-way@1.toml", "tests/ehsh.still-echoes@1.toml", "tests/programs/ehsh-run.sh", "tests/fixtures/ehsh/runs-cat.in", "tests/fixtures/ehsh/runs-cat.bash-3.2.57.out", "tests/fixtures/ehsh/cat-status.in", "tests/fixtures/ehsh/cat-status.bash-3.2.57.out", "index/part/ehsh@2.toml", "index/part/loader@12.toml", "index/part/gate@4.toml", "pool/PART.ehsh@2/", "pool/PART.loader@12/", "pool/PART.gate@4/", "agent/plans/ehsh-run.toml", "findings/0089.md", "pool/AGT.referee@1/referee.c", "schema/petition.md"]
+asked   = "Part 29: ehSh runs another program.  How it starts one (fork, execve and wait4, Unix's way since the early 1970s, or a single spawn call); what shows it working (cat, typed into ehSh, held byte for byte to bash 3.2.57 running the same cat on the same file); and who writes the code (the 3090, or Claude)."
+options = ["fork, execve, wait4", "spawn", "both", "cat", "the 3090", "Claude"]
+# rule 19 widened: two programs on one machine need CAP.cpu.share (all run at once) or CAP.proc.run (the first runs and starts the others); Claude, as architect, because the old rule forced a timer on a kernel where only one program runs at a time
+default = "fork, execve, wait4"
+chose   = "both: fork, execve and wait4 first, in this rung; spawn (vfork, BSD's 1979 shortcut, the call posix_spawn is built on) after it, its own tests; cat; the 3090, on a short lease"
+why     = "Chris, 2026-12-24: \"1. Both  2. Yes  3. 3090 for now on a short lease\".  The tests are red at this commit; the lease is in agent/plans/ehsh-run.toml (max_minutes, max_tries), and when it runs out Claude finishes the rung and the post says so."
+by      = "KEY.chris@1"
+drafted = "Claude"
